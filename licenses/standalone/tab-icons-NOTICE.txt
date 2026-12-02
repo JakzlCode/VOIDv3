@@ -1,0 +1,71 @@
+VOID III host-tab preset product icons
+Retrieved from Google and Microsoft asset servers: 2026-10-17T16:23:32.911Z
+
+Google product names and logos are trademarks of Google LLC.
+Microsoft product names and logos are trademarks of Microsoft Corporation.
+These third-party assets are not original VOID III artwork and are not relicensed under the application source license.
+Their inclusion does not imply affiliation with or endorsement by Google or Microsoft.
+Source and brand information:
+https://about.google/brand-resource-center/
+https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks
+https://static2.sharepointonline.com/files/fabric/assets/microsoft_fabric_assets_license_agreement_nov_2019.pdf
+
+Google
+public/assets/tab-icons/google.png
+https://www.gstatic.com/images/branding/googleg/2x/googleg_standard_color_64dp.png
+SHA-256: 0a44f98d5adec463fa3fddca7163e694bc1d93df57c916f3771602193899bb7c
+
+Google Docs
+public/assets/tab-icons/docs.png
+https://www.gstatic.com/images/branding/product/2x/docs_48dp.png
+SHA-256: e5b865281d73c1978f0187e63670992e5f11159d440ab3d15555eb6c375bd422
+
+Google Classroom
+public/assets/tab-icons/classroom.png
+https://www.gstatic.com/images/branding/product/2x/classroom_48dp.png
+SHA-256: 869a235554dd4e72c5e848d5f55d90094f647e3775d6cb4f7c662be1f4f22864
+
+Google Drive
+public/assets/tab-icons/drive.png
+https://www.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png
+SHA-256: 72ea8d2de5e0568158cf48029cb9121564ab20c275465a65453776baf1160ebd
+
+Google Slides
+public/assets/tab-icons/slides.png
+https://www.gstatic.com/images/branding/product/2x/slides_48dp.png
+SHA-256: 531da4b5352f1d36e6c469b7c2b764ca17cfd2ab428f03ad8081d0f41dbb562e
+
+Google Sheets
+public/assets/tab-icons/sheets.png
+https://www.gstatic.com/images/branding/product/2x/sheets_48dp.png
+SHA-256: 63f51abec80bb239deb969b4927cb595394a6d3dc941dd1a0d5f568cd172db7c
+
+Gmail
+public/assets/tab-icons/gmail.png
+https://www.gstatic.com/images/branding/product/2x/gmail_2020q4_48dp.png
+SHA-256: a5cf5c35082aa506518402699c5c5bbc2416742904c60a8cdd81731a2b080bad
+
+Microsoft Word
+public/assets/tab-icons/word.svg
+https://static2.sharepointonline.com/files/fabric/assets/brand-icons/product/svg/word_48x1.svg
+SHA-256: fef9d7fc114f0c5d55e6d50c6d8d3fc40ed69f1122d9adf1780dfa57ad40af79
+
+Microsoft PowerPoint
+public/assets/tab-icons/powerpoint.svg
+https://static2.sharepointonline.com/files/fabric/assets/brand-icons/product/svg/powerpoint_48x1.svg
+SHA-256: 708fa79febaf25786d84a4bd6a39c8a7345e1e927399f88761db11dab5441f84
+
+Microsoft Excel
+public/assets/tab-icons/excel.svg
+https://static2.sharepointonline.com/files/fabric/assets/brand-icons/product/svg/excel_48x1.svg
+SHA-256: da91a550409ab355e664188a00135bc93603e5a8f53df3eeed8abc2ab3db8d71
+
+Microsoft OneDrive
+public/assets/tab-icons/onedrive.svg
+https://static2.sharepointonline.com/files/fabric/assets/brand-icons/product/svg/onedrive_48x1.svg
+SHA-256: 393fe3509c33de52e4dcfb7aece1a5ea41d8114ac1be0d68b13948cc28962f6a
+
+Microsoft Teams
+public/assets/tab-icons/teams.svg
+https://static2.sharepointonline.com/files/fabric/assets/brand-icons/product/svg/teams_48x1.svg
+SHA-256: 6ec0e1afd7359a71915430bab4a49554bcfd1f1b881db5108c807ed08f1a0afb

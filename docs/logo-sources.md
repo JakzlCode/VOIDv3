@@ -1,0 +1,15 @@
+# Logo sources
+
+The current official logos are the two user-supplied transparent PNGs, copied byte-for-byte to `public/assets/void-logo-white.png` and `public/assets/void-logo-black.png`. White is used for Void and Midnight; black is used for Paper. The complete original pixels, transparency and 1433 × 1098 proportions are preserved. Images use contain sizing and have no added background, crop, filter or redraw.
+
+`public/logo-config.js` is the central configuration point. Both files are embedded as data URLs in the generated standalone document; no external logo URL is configured. Home, sidebar, About, theme previews and the default host favicon share the configuration. A custom theme chooses black or white using the relative luminance of the actual painted background. Theme/style changes, background transition completion and operating-system color-scheme changes refresh branding without polling or reloading pages. Saved product/custom host-tab presets remain independent.
+
+For a replacement embedded logo, put the asset in `public/assets/`, change `embeddedFallback`, and rebuild `VOID-III.html`. Optional `lightVariant`, `darkVariant`, and `midnightVariant` entries select embedded theme variants; clear them to use the same replacement everywhere. The standalone build embeds those files as data URLs. Home, sidebar, About, theme previews, and the default host-tab icon share this configuration. Product icon presets and uploaded custom tab icons remain independent.
+
+To use a logo uploaded to GitHub, set `mode` to `github` and `assetUrl` to its actual direct HTTPS image URL. Use `raw.githubusercontent.com` with a pinned commit or release reference, or an image on a `*.github.io` site. A normal `github.com` repository or blob webpage is rejected. `lightAssetUrl` and `darkAssetUrl` optionally provide theme-specific remote assets. No example repository is configured in the application.
+
+The interface initially displays its embedded fallback while a remote asset loads in the background. Requests have an eight-second timeout and are deduplicated across branding locations. A failed request stays on the fallback rather than retrying repeatedly. Replacing the configuration cancels pending work; stale responses cannot replace the newly selected logo. SVG assets are rendered as images, never inserted as executable document markup. The default browser favicon updates only after the remote image has loaded successfully.
+
+The exported `setLogoConfiguration()` API supports development and tests; it is not another user-facing backend setting. Changing the source file and rebuilding preserves the configuration in about:blank copies as well as normal `file://` execution. A remote logo remains an optional network dependency, and the embedded fallback must always be retained.
+
+Tests: `node --test tests/logo-sources.test.mjs` covers validation, deduplication, offline fallback, theme variants, and cancellation. `node tests/logo-sources.mjs` exercises browser branding, favicon synchronization, remote success/failure, and product-icon isolation from a file document.

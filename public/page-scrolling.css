@@ -1,0 +1,22 @@
+/* Opt-in website scrollbars. All drawing rules target owned overlays only. */
+html[data-void-page-scrollbars].scroll-managed[data-scroll-ready=true],html[data-void-page-scrollbars] .scroll-managed[data-scroll-ready=true]{scrollbar-width:none!important}
+html[data-void-page-scrollbars].scroll-managed[data-scroll-ready=true]::-webkit-scrollbar,html[data-void-page-scrollbars] .scroll-managed[data-scroll-ready=true]::-webkit-scrollbar{display:none!important}
+html[data-void-page-scrollbars] .scroll-managed{-webkit-overflow-scrolling:touch}
+html[data-void-native-elastic=off].scroll-managed,html[data-void-native-elastic=off].scroll-managed>body,html[data-void-native-elastic=off] .scroll-managed{overscroll-behavior-y:none!important}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner]{all:initial;position:fixed;inset:auto;margin:0;padding:0;border:0;max-width:none;max-height:none;overflow:hidden;background:transparent;pointer-events:none;transition:none!important;--page-scroll-accent:#9b6dff;--page-scroll-time:140ms;user-select:none;-webkit-user-select:none}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner][hidden]{display:none!important}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner]::backdrop{display:none}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner]>svg.scrollbar-svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] :is(.scrollbar-rail,.scrollbar-thumb,.scrollbar-hit){fill:none;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision;vector-effect:non-scaling-stroke}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-rail{stroke:color-mix(in srgb,var(--page-scroll-accent) 12%,transparent);stroke-width:2;pointer-events:none}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-thumb{stroke:color-mix(in srgb,var(--page-scroll-accent) 70%,#92909a);stroke-width:4;pointer-events:none;transition:stroke var(--page-scroll-time) ease,stroke-width var(--page-scroll-time) ease}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-hit{stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:grab;touch-action:none;outline:none;user-select:none;-webkit-user-select:none}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner]:is([data-focus],[data-dragging]) .scrollbar-thumb,html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner]:has(.scrollbar-hit:hover) .scrollbar-thumb{stroke:var(--page-scroll-accent);stroke-width:6}
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner][data-dragging] .scrollbar-hit{cursor:grabbing}
+@media(pointer:coarse){html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-hit{stroke-width:24px}}
+@media(prefers-reduced-motion:reduce){html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-thumb{transition:none}}
+
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-rail-hit{fill:none;stroke:transparent;stroke-width:12px;stroke-linecap:round;pointer-events:stroke;cursor:pointer;vector-effect:non-scaling-stroke}
+
+html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-hit:focus-visible{stroke:color-mix(in srgb,var(--page-scroll-accent) 80%,currentColor);stroke-width:10px}
+@media(forced-colors:active){html[data-void-page-scrollbars] .scrollbar-layer[data-scroll-owner] .scrollbar-hit:focus-visible{forced-color-adjust:none;stroke:Highlight}}

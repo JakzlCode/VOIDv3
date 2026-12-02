@@ -1,0 +1,24 @@
+.error-content{width:100%;max-width:490px;margin:auto;overflow-wrap:anywhere}
+.error-content>.error-symbol{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 17px;color:var(--muted)}
+.error-symbol svg{width:29px;height:29px}
+.error-content h1{font-size:calc(var(--font-size) + 10px);margin:0 0 10px;line-height:1.3}
+.error-content .error-summary{margin:0;line-height:1.65}
+.error-content .error-address-hint{margin:19px 0 0;color:var(--text);font-weight:600}
+.error-content .error-hint-detail{font-size:calc(var(--font-size) - 1px);margin:5px 0 0}
+.error-content .error-url{margin:18px 0 12px}
+.error-actions{flex-wrap:wrap;margin-top:20px;align-items:center}
+.error-info{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:var(--radius);padding:4px 6px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;max-width:100%;vertical-align:middle}
+.error-info:hover,.error-info[aria-expanded=true]{color:var(--text);background:var(--raised)}
+:where(:root:not([data-focus-input=pointer])) .error-info:focus-visible{outline:1px solid var(--focus-ink);outline-offset:-2px}
+.error-info svg{width:14px;height:14px;flex:none}
+.error-content>.error-info{font-size:calc(var(--font-size) - 2px)}
+.error-response{margin-top:15px;font-size:calc(var(--font-size) - 2px);color:var(--muted);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.error-tooltip,.error-tooltip[popover]{position:fixed;inset:auto;z-index:110;margin:0;padding:12px 14px;width:330px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;border:1px solid var(--border);border-radius:var(--menu-radius);background:var(--surface);color:var(--text);box-shadow:0 8px 28px #0003;font:calc(var(--font-size) - 1px)/1.55 var(--effective-ui);overflow-wrap:anywhere}
+.error-tooltip::backdrop{display:none}
+.error-tooltip strong{display:block;font-weight:600}
+.error-tooltip p{margin:6px 0 0;color:var(--muted)}
+.error-tooltip small{display:block;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);font:10px/1.5 var(--mono);color:var(--faint);white-space:pre-wrap}
+#browser-status .error-info{padding:0;width:18px;height:20px;font-size:11px}
+.tab-glyph[data-error-tooltip]{color:var(--muted);cursor:help;display:grid;place-items:center}
+:where(:root:not([data-focus-input=pointer])) .tab-glyph[data-error-tooltip]:focus-visible{outline:1px solid var(--focus-ink);outline-offset:-1px;border-radius:3px}
+@media(max-width:500px){.error-page{padding:22px}.error-content h1{font-size:calc(var(--font-size) + 7px)}}

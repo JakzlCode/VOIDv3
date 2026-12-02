@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';import {writeFile} from 'node:fs/promises';import {pathToFileURL} from 'node:url';import {chromium} from 'playwright';import {browserPath} from './browser-path.mjs';
+const browser=await chromium.launch({headless:true,executablePath:browserPath()}),context=await browser.newContext({viewport:{width:1380,height:900},reducedMotion:'reduce'}),page=await context.newPage(),results=[],errors=[];page.setDefaultTimeout(15000);page.on('pageerror',error=>errors.push(error.message));const file=pathToFileURL(process.cwd()+'/VOID-III.html').href;
+const choose=async name=>{await page.getByRole('combobox',{name:'Search engine',exact:true}).click();await page.getByRole('option',{name,exact:true}).click();};
+const add=async(label,template,iconUrl='')=>{await choose('Add Custom Search Engine…');await page.locator('#custom-search-name').fill(label);await page.locator('#custom-search-url').fill(template);if(iconUrl)await page.locator('#custom-search-icon').fill(iconUrl);await page.getByRole('button',{name:'Add',exact:true}).click();};
+const step=async(name,fn)=>{await fn();results.push({name,passed:true});console.log('PASS',name);};
+try{
+ await page.goto(file);await page.locator('#settings-button').click();await page.locator('[data-section=advanced]').click();await page.waitForFunction(()=>document.querySelector('#proxy-info').textContent.includes('Ready'),null,{timeout:60000});
+ await step('configured icon downloads through the real proxy and decodes into the selected engine',async()=>{
+  const source='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#8844cc"/></svg>',url='https://httpbin.org/base64/'+Buffer.from(source).toString('base64');
+  await add('Configured engine icon','https://httpbin.org/anything?q=[query]',url);const image=page.locator('#search-engine .dropdown-icon img');await image.waitFor({timeout:30000});assert((await image.getAttribute('src')).startsWith('data:image/png;base64,'));const pixel=await image.evaluate(async image=>{await image.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);return [...ctx.getImageData(16,16,1,1).data];});assert.deepEqual(pixel,[136,68,204,255]);
+ });
+ await step('an engine without a configured icon uses its site favicon through the proxy',async()=>{
+  await add('Wikipedia search','https://www.wikipedia.org/w/index.php?search=[query]');const image=page.locator('#search-engine .dropdown-icon img');await image.waitFor({timeout:30000});await image.evaluate(image=>image.decode());assert((await image.getAttribute('src')).startsWith('data:image/png;base64,'));
+ });
+ await step('missing custom icons retain the search glyph without page errors',async()=>{
+  await add('No icon engine','https://example.com/?q=[query]','https://example.com/nonexistent-void-iii-icon.png');await page.waitForTimeout(7000);assert.equal(await page.locator('#search-engine .dropdown-icon svg').count(),1);assert.equal(await page.locator('#search-engine .dropdown-icon img').count(),0);assert.deepEqual(errors,[]);
+ });
+ await step('search icons remain independent of live proxy document rendering',async()=>{
+  const fixture='https://httpbin.org/base64/'+Buffer.from('<!doctype html><title>Search icon regression</title><h1>Proxy document works</h1><button onclick="this.textContent=\'Clicked\'">Counter</button>').toString('base64');await page.locator('#address').fill(fixture);await page.locator('#address').press('Enter');await page.locator('#loading-overlay').waitFor({state:'hidden',timeout:60000});assert.equal(await page.locator('#error-page').isVisible(),false);const frame=page.frameLocator('#engine').frameLocator('iframe:not([hidden])');assert.match(await frame.locator('h1').innerText(),/Proxy document works/);await frame.getByRole('button',{name:'Counter'}).click();await choose('Configured engine icon');await page.locator('#search-engine .dropdown-icon img').waitFor();assert.match(await frame.locator('h1').innerText(),/Proxy document works/);assert.equal(await frame.locator('button').innerText(),'Clicked');
+ });
+}catch(error){console.error(error.stack);results.push({name:'Harness',passed:false,error:error.message});process.exitCode=1;}
+finally{await writeFile('test-results/search-engine-icons-live.json',JSON.stringify({executedAt:new Date().toISOString(),results,errors},null,2));await browser.close();}

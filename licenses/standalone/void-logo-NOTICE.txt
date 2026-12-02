@@ -1,0 +1,3 @@
+VOID III theme-aware logos
+
+User-supplied transparent white and black PNGs, used at the user’s direction as VOID III branding. public/assets/void-logo-white.png and public/assets/void-logo-black.png are unchanged byte-for-byte copies. The application source license does not assert additional rights to the supplied artwork.

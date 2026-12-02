@@ -1,0 +1,33 @@
+/* Sidebar remains in the grid in every viewport, so it never covers a website. */
+:root[data-sidebar=expanded]{--sidebar-space:var(--sidebar-width)}
+:root[data-sidebar=rail]{--sidebar-space:60px}
+:root[data-sidebar=hidden]{--sidebar-space:0px}
+.browser{grid-template-columns:var(--sidebar-space,var(--sidebar-width)) minmax(0,1fr);transition:grid-template-columns var(--panel-time) var(--ease)}
+.sidebar{position:relative;inset:auto;width:auto;min-width:0;transform:none;box-shadow:none;transition:padding var(--panel-time) var(--ease),background-color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
+.sidebar-toggle{display:grid}
+:root[data-sidebar=hidden] .sidebar{visibility:hidden;pointer-events:none;padding-inline:0;border-inline-end:0}
+:root[data-sidebar=rail] .sidebar{padding:16px 8px 12px}
+:root[data-sidebar=rail] .sidebar .identity{justify-content:center;padding:0;gap:0}
+:root[data-sidebar=rail] .sidebar :is(.identity>span,.tab-heading,.tab-text,.new-tab>span:last-child,.sidebar-footer button>span:last-child){display:none}
+:root[data-sidebar=rail] .sidebar .tab-row{position:relative;width:100%;min-height:max(38px,var(--control-height))}
+:root[data-sidebar=rail] .sidebar .tab-select{justify-content:center;padding:0;gap:0;width:100%}
+:root[data-sidebar=rail] .sidebar .tab-close{position:absolute;right:0;top:0;width:16px;height:16px;margin:0;opacity:0;background:var(--sidebar)}
+:root[data-sidebar=rail] .sidebar .tab-row:is(:hover,:focus-within) .tab-close{opacity:1}
+:root[data-sidebar=rail] .sidebar .tab-close svg{width:11px;height:11px}
+:root[data-sidebar=rail] .sidebar .tab-audio{position:absolute;right:0;bottom:0;width:17px;height:17px;background:var(--sidebar)}
+:root[data-sidebar=rail] .sidebar .tab-audio svg{width:12px;height:12px}
+:root[data-sidebar=rail] .sidebar .new-tab{display:grid;place-items:center;padding:0;width:100%}
+:root[data-sidebar=rail] .sidebar .sidebar-footer button{justify-content:center;padding-inline:0}
+:root[data-tabs=horizontal] .sidebar-footer{margin-top:auto}
+@media(max-width:640px){:root[data-sidebar=expanded]{--sidebar-space:min(var(--sidebar-width),42vw)}}
+:root[data-tabs=vertical][data-sidebar=rail] .tab-drag-preview :is(.tab-text,.tab-close,.tab-audio){display:none}
+:root[data-tabs=vertical][data-sidebar=rail] .tab-drag-preview .tab-select{padding:0;justify-content:center}
+
+/* The active surface derives its width from the same grid frame as the tab row.
+   Animating a measured width again made it lag behind the moving sidebar edge. */
+:root[data-tabs=vertical] .sidebar .tabs:before{width:min(100%,var(--tab-width));transition:transform var(--menu-time) var(--ease),height var(--menu-time) var(--ease),background-color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tabs:before{width:100%}
+:root[data-sidebar=rail] .sidebar .tab-select{display:grid;place-items:center;flex:1 1 0%;width:0;min-width:0}
+:root[data-sidebar=rail] .sidebar .tab-glyph{width:16px;height:16px;display:grid;place-items:center}
+:root[data-sidebar=rail] .sidebar :is(.tab-glyph,.new-tab,.sidebar-footer button)>svg{display:block;width:16px;height:16px;flex:none}
+:root[data-sidebar=rail] .sidebar .sidebar-footer button{display:grid;place-items:center;gap:0}

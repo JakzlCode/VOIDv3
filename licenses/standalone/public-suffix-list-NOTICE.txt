@@ -1,0 +1,8 @@
+Public Suffix List — https://publicsuffix.org/list/public_suffix_list.dat
+Copyright the Public Suffix List contributors. Mozilla Public License 2.0.
+Snapshot: 2026-10-31_14-17-28_UTC
+Commit: 73f8cc701c084fe07d888ec552b2f0b53281a674
+The original list is included as public-suffix-list.dat. The generated ASCII
+rule table (standalone/public-suffix-rules.js) is derived from this list by
+scripts/public-suffix.mjs. Both are included in the bundled source archive.
+No list downloads occur at runtime. Updates require a reviewed new build.

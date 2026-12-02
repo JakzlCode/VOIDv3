@@ -1,0 +1,9 @@
+export const defaultSidebar=()=>({verticalCollapsed:false,horizontalVisible:true});
+export function normalizeSidebar(value={}){if(!value||typeof value!=='object')value={};return{verticalCollapsed:value.verticalCollapsed===true,horizontalVisible:value.horizontalVisible!==false};}
+export function sidebarState(mode,preferences){const saved=normalizeSidebar(preferences);return mode==='horizontal'?(saved.horizontalVisible?'rail':'hidden'):(saved.verticalCollapsed?'rail':'expanded');}
+export function toggleSidebar(mode,preferences){const next=normalizeSidebar(preferences);if(mode==='horizontal')next.horizontalVisible=!next.horizontalVisible;else next.verticalCollapsed=!next.verticalCollapsed;return next;}
+export class SidebarController {
+ constructor(root,panel,button,{read,change}){Object.assign(this,{root,panel,button,read,change});button.setAttribute('aria-controls',panel.id);button.onclick=()=>{const settings=read();change(toggleSidebar(settings.tabsOrientation,settings.sidebar));};this.sync();}
+ sync(){const settings=this.read(),mode=settings.tabsOrientation,state=sidebarState(mode,settings.sidebar),hidden=state==='hidden';if(hidden&&this.panel.contains(this.panel.ownerDocument.activeElement))this.button.focus();this.root.dataset.sidebar=state;this.panel.inert=hidden;this.panel.setAttribute('aria-hidden',String(hidden));const label=mode==='horizontal'?(hidden?'Show sidebar':'Hide sidebar'):(state==='rail'?'Expand sidebar':'Collapse sidebar');this.button.setAttribute('aria-label',label);this.button.setAttribute('aria-expanded',String(mode==='horizontal'?!hidden:state==='expanded'));this.button.dataset.tooltip=label;for(const tab of this.panel.querySelectorAll('[data-select-tab]')){if(state==='rail')tab.dataset.tooltip=tab.getAttribute('aria-label')||'Tab';else delete tab.dataset.tooltip;}}
+ destroy(){this.button.onclick=null;}
+}

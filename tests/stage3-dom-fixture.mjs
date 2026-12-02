@@ -1,0 +1,14 @@
+// Controlled DOM adapter over the already-installed HTML parser. This exercises
+// rewriting, not browser parsing quirks, script execution, layout or painting.
+import {parseDocument} from 'htmlparser2';
+import {getOuterHTML,textContent,removeElement,prepend,appendChild} from 'domutils';
+import {Element,Text} from 'domhandler';
+export class FixtureDOMParser {
+ parseFromString(source){
+  const tree=parseDocument(source),wrappers=new WeakMap();
+  const wrap=node=>{if(!node)return null;if(wrappers.has(node))return wrappers.get(node);const value={node,get tagName(){return node.name?.toUpperCase();},get attributes(){return Object.entries(node.attribs||{}).map(([name,value])=>({name,value}));},get textContent(){return textContent(node);},set textContent(value){node.children=[new Text(String(value))];node.children[0].parent=node;},get outerHTML(){return getOuterHTML(node);},get children(){return (node.children||[]).filter(n=>n.name).map(wrap);},getAttribute(name){return node.attribs?.[name]??null;},hasAttribute(name){return Object.hasOwn(node.attribs||{},name);},setAttribute(name,value){(node.attribs??={})[name]=String(value);},removeAttribute(name){delete node.attribs?.[name];},remove(){removeElement(node);},prepend(...nodes){for(const child of nodes.reverse()){removeElement(child.node);if(node.children?.[0])prepend(node.children[0],child.node);else appendChild(node,child.node);}},querySelectorAll(selector){return query(node,selector);},querySelector(selector){return query(node,selector)[0]||null;}};for(const key of ['href','src','rel','type','httpEquiv','content'])Object.defineProperty(value,key,{get:()=>value.getAttribute(key==='httpEquiv'?'http-equiv':key)||'',set:v=>value.setAttribute(key==='httpEquiv'?'http-equiv':key,v)});Object.defineProperty(value,'async',{get:()=>value.hasAttribute('async')});wrappers.set(node,value);return value;};
+  function matches(node,selector){if(!node.name)return false;if(selector==='*')return true;const m=/^([\w-]+)?(?:\[([\w-]+)(?:="([^"]*)"( i)?)?\])?$/.exec(selector);if(!m)throw new Error('Fixture selector unsupported: '+selector);if(m[1]&&node.name!==m[1])return false;if(m[2]&&!Object.hasOwn(node.attribs,m[2]))return false;if(m[3]!=null){const a=node.attribs[m[2]],b=m[3];if(m[4]?a.toLowerCase()!==b.toLowerCase():a!==b)return false;}return true;}
+  function query(root,selector){const parts=selector.split(',').map(s=>s.trim()),result=[];function visit(node){for(const child of node.children||[]){if(parts.some(part=>matches(child,part)))result.push(wrap(child));visit(child);}}visit(root);return result;}
+  return{get documentElement(){return query(tree,'html')[0];},get head(){return query(tree,'head')[0];},querySelectorAll:selector=>query(tree,selector),querySelector:selector=>query(tree,selector)[0]||null,createElement:name=>wrap(new Element(name,{},[]))};
+ }
+}

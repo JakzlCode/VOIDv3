@@ -1,0 +1,18 @@
+Search engine identification assets
+
+duckduckgo — DuckDuckGo
+Source: https://duckduckgo.com/favicon.ico
+SHA-256: d994f806b1e4225b50be5ab681b2cecf845cc216a19a432d878cea3cb815bafd
+File: public/assets/search/duckduckgo.ico
+
+bing — Microsoft Corporation
+Source: https://www.bing.com/favicon.ico
+SHA-256: 5b2c34b3c4e8dd898b664dba6c3786e2ff9869eff55d673aa48361f11325ed07
+File: public/assets/search/bing.ico
+
+brave — Brave Software
+Source: https://cdn.search.brave.com/serp/v3/_app/immutable/assets/favicon-96x96.whEolsYu.png
+SHA-256: 639fd1f8f253f1758c6bdd53e4216d27f39b6427c4ddad12c07bbbd12bb0a2c9
+File: public/assets/search/brave.png
+
+Google uses the existing official Google G asset and notice in tab-icons-NOTICE.txt. Provider names and logos remain the property of their respective owners. These identification assets are not original VOID III artwork and are not relicensed under the application source license. No affiliation is implied.

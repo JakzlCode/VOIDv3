@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {thumbMetrics,trackGeometry} from '../public/scroll-geometry.js';
+test('Stage 6-2 resting rail and full reference geometry remain the original implementation',()=>{assert.equal(trackGeometry(300,500,20,'y',0,100).path,'M 293 20 L 293 480');assert.match(trackGeometry(300,500,20).path,/A 13 13 0 0 1/);});
+test('Stage 6-2 thumb compression uses the original displacement and anchors each boundary',()=>{const top=thumbMetrics(400,500,2000,0,30),bottom=thumbMetrics(400,500,2000,1500,-30);assert.equal(top.base,100);assert.equal(top.size,85);assert.equal(top.start,0);assert.equal(bottom.start+bottom.size,400);});
+test('return to zero restores the exact Stage 6-2 path without new geometry branches',()=>{const normal=trackGeometry(300,500,20,'y',0,100);for(const offset of [30,15,5,0,-30,-5,0]){const value=trackGeometry(300,500,20,'y',offset,100);assert(!value.path.includes('C'));if(!offset)assert.deepEqual(value,normal);}});

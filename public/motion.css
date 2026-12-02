@@ -1,0 +1,84 @@
+/* Shared motion tokens. Animation speed continues to honor Appearance settings. */
+:root{--motion-fast:120ms;--motion-normal:200ms;--motion-slow:300ms;--motion-ease:cubic-bezier(0.2,0.8,0.2,1);--ease:var(--motion-ease);--hover-time:calc(var(--motion-fast) * var(--speed));--menu-time:calc(var(--motion-normal) * var(--speed));--panel-time:calc(var(--motion-slow) * var(--speed));--theme-time:var(--panel-time)}
+/* Explicit properties keep layout, pointer tracking and slider values immediate. */
+button,a,input,select,textarea,.tab-row,.dropdown-option,.settings-search-option,.setting-row,.configurable-setting,.managed-bookmark,.quick-access-row,.theme-preview,.color-preview span{transition:background-color var(--hover-time) var(--ease),border-color var(--hover-time) var(--ease),color var(--hover-time) var(--ease),opacity var(--hover-time) var(--ease),box-shadow var(--hover-time) var(--ease),filter var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+button:not(:disabled):active,a.bookmark:active{background-color:color-mix(in srgb,var(--raised) 86%,var(--accent))}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) button:is(.icon-button,.tab-close,.setting-star,.accent-swatch):not(:disabled):active{scale:.98}
+ :root:not([data-motion=off]) button:not(.icon-button,.tab-close,.setting-star,.accent-swatch):not(:disabled):active{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+}
+button:disabled,input:disabled,select:disabled{cursor:default}
+button:disabled:hover{color:inherit}
+button svg,.bookmark svg{transition:color var(--hover-time) var(--ease),fill var(--hover-time) var(--ease)}
+.switch span{transition:background-color var(--hover-time) var(--ease),border-color var(--hover-time) var(--ease),box-shadow var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+.switch span:after{transition:transform var(--menu-time) var(--ease),background-color var(--hover-time) var(--ease)}
+.switch:hover span{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
+:root:not([data-motion=off]) .switch:active span{scale:.97}.switch:has(input:disabled){opacity:.4;cursor:default}.switch input:disabled{cursor:default}
+.dropdown-trigger>svg{transition:rotate var(--menu-time) var(--ease),color var(--hover-time) var(--ease)}
+.dropdown-trigger[aria-expanded=true]>svg{rotate:180deg}
+.option-check{visibility:visible;opacity:0;scale:.8;transition:opacity var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+.dropdown-option[aria-selected=true] .option-check{opacity:1;scale:1}
+.dropdown-menu,.tooltip,.settings-search-results{animation:none}
+input:not([type=range]):focus,textarea:focus,select:focus,.address-bar:focus-within,.start-search:focus-within,.settings-search-field:focus-within{border-color:var(--accent-ink)}
+input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]):focus,textarea:focus{outline:none;box-shadow:none}
+/* Composite fields own their border; their text input never draws another. */
+:is(.address-bar,.start-search,.settings-search-field) input:focus{outline:none;box-shadow:none;border:0}
+.address-bar,.start-search{transition:border-color var(--menu-time) var(--ease),background-color var(--menu-time) var(--ease),box-shadow var(--menu-time) var(--ease)}
+/* Preserve the matched expansion/collapse timing and delayed text visibility. */
+.settings-search-field{transition:border-color var(--panel-time) var(--ease),background-color var(--panel-time) var(--ease),box-shadow var(--panel-time) var(--ease)}
+.settings-search-field input{transition:opacity var(--panel-time) var(--ease),padding-inline var(--panel-time) var(--ease),visibility 0s linear var(--panel-time)}
+.settings-search[data-expanded=true] input{transition-delay:0s}
+.settings-search[data-expanded=true] .settings-search-field:focus-within{border-color:var(--accent-ink)}
+.setting-star,.setting-name>.setting-star{transition:opacity var(--hover-time) var(--ease),color var(--hover-time) var(--ease),background-color var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+.setting-star svg{fill:transparent;transition:fill var(--menu-time) var(--ease),scale var(--menu-time) var(--ease)}
+.setting-star[aria-pressed=true] svg{fill:currentColor;scale:1.06}
+.theme-check,.swatch-check{transition:opacity var(--menu-time) var(--ease),scale var(--menu-time) var(--ease)}
+input[type=checkbox]:not(.switch input),input[type=radio]{appearance:none;display:inline-grid;place-content:center;width:16px;height:16px;margin:0;border:1px solid var(--border);border-radius:4px;background:var(--surface);vertical-align:middle;cursor:pointer}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:not(.switch input):before,input[type=radio]:before{content:'';width:9px;height:9px;background:var(--on-accent);opacity:0;scale:.6;transition:opacity var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+input[type=checkbox]:not(.switch input):before{clip-path:polygon(14% 44%,38% 68%,85% 16%,100% 30%,39% 100%,0 60%)}
+input[type=radio]:before{width:6px;height:6px;border-radius:50%}
+input[type=checkbox]:not(.switch input):checked,input[type=radio]:checked{background:var(--accent);border-color:var(--accent-ink)}
+input[type=checkbox]:not(.switch input):checked:before,input[type=radio]:checked:before{opacity:1;scale:1}
+input[type=range]{transition:none}
+input[type=range]::-webkit-slider-thumb{transition:box-shadow var(--hover-time) var(--ease),background-color var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+:root:not([data-motion=off]) input[type=range]:active::-webkit-slider-thumb{scale:1.08}
+input[type=range]::-moz-range-thumb{transition:box-shadow var(--hover-time) var(--ease),background-color var(--hover-time) var(--ease),scale var(--hover-time) var(--ease)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+:root:not([data-motion=off]) input[type=range]:active::-moz-range-thumb{scale:1.08}
+input[type=range]::-webkit-slider-runnable-track{transition:background-color var(--hover-time) var(--ease)}
+input[type=range]::-moz-range-track{transition:background-color var(--hover-time) var(--ease)}
+/* The same active tab surface moves between rows without replacing the controls. */
+.tabs{position:relative;isolation:isolate}
+.tabs:before{content:'';position:absolute;pointer-events:none;z-index:-1;left:0;top:0;width:var(--active-tab-width,0px);height:var(--active-tab-height,0px);transform:translate(var(--active-tab-x,0px),var(--active-tab-y,0px));background:var(--raised);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--border));border-radius:var(--radius);transition:transform var(--menu-time) var(--ease),width var(--menu-time) var(--ease),height var(--menu-time) var(--ease),background-color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
+.tabs .tab-row.active{background:transparent;border-color:transparent}
+.tabs[data-positioning]:before{transition:none}
+.toast{translate:-50% 0;transform:none}
+dialog{transition:opacity var(--panel-time) var(--ease),transform var(--panel-time) var(--ease),background-color var(--theme-time) var(--ease),color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
+dialog::backdrop{background:#08070d99;opacity:1;transition:opacity var(--panel-time) var(--ease)}
+dialog[data-motion-closing=true]::backdrop{opacity:0}
+@starting-style{dialog[open]{opacity:0;transform:translateY(5px) scale(.99)}dialog[open]::backdrop{opacity:0}}
+:root[data-motion=off]{--hover-time:0ms;--menu-time:0ms;--panel-time:0ms;--theme-time:0ms}
+:root[data-motion=off] *,:root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){:root{--hover-time:0ms;--menu-time:0ms;--panel-time:0ms;--theme-time:0ms}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.tab-select{touch-action:none;user-select:none;-webkit-user-select:none}.tab-row img{-webkit-user-drag:none;user-select:none}
+.tabs[data-tab-dragging] .tab-row{transition:translate var(--menu-time) var(--ease)}
+.tabs[data-tab-dragging] .tab-drag-source{opacity:0}
+.tabs[data-tab-dragging]:before{opacity:0;transition:none}
+.tabs[data-tab-dragging] .tab-row.active{background:var(--raised);border-color:color-mix(in srgb,var(--accent) 28%,var(--border))}
+.tabs[data-tab-dragging],.tabs[data-tab-dragging] *{cursor:grabbing}
+.tab-drag-preview,.tab-drop-slot{position:fixed;pointer-events:none;margin:0;transition:none!important;box-sizing:border-box}
+.tab-drag-preview{display:flex;z-index:90;background:var(--raised);border:1px solid var(--accent-ink);border-radius:var(--radius);box-shadow:0 10px 26px #0005;overflow:hidden}
+.tab-drop-slot{z-index:34;border:1px dashed color-mix(in srgb,var(--accent) 65%,transparent);border-radius:var(--radius);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+
+@media(prefers-reduced-motion:reduce){
+ :root .switch:active span,:root input[type=range]:active::-webkit-slider-thumb{scale:none}
+ :root input[type=range]:active::-moz-range-thumb{scale:none}
+}
+:where(:root:not([data-focus-input=pointer])) input[type=range]:focus-visible{border-radius:999px;outline:1px solid var(--focus-ink);outline-offset:2px}
+
+.primary-button:not(:disabled):active{background-color:color-mix(in srgb,var(--accent) 90%,var(--text))}
+.danger-button:not(:disabled):active{background-color:#a94360}
+button.accent-swatch:active{background-color:var(--accent)}

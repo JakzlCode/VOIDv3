@@ -1,0 +1,53 @@
+{
+  "name": "void-iii",
+  "version": "1.4.10",
+  "private": true,
+  "description": "VOID III \u2014 an independent browser-based proxy by JAKZL",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "node scripts/restore-favicon-wrappers.mjs && node scripts/build-version.mjs",
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:version:browser": "node tests/application-version-browser.mjs",
+    "test:popup-dismissal:browser": "node tests/popup-dismissal-browser.mjs",
+    "test:inline-fonts:browser": "node tests/inline-font-previews-browser.mjs",
+    "licenses": "node scripts/licenses.mjs",
+    "fonts": "node scripts/fonts.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:overhaul": "node tests/overhaul.mjs",
+    "build:standalone": "node scripts/standalone.mjs",
+    "build:candidate": "node scripts/build-optimized.mjs --release-candidate",
+    "test:standalone": "node tests/standalone.mjs",
+    "test:privacy": "node tests/privacy.mjs",
+    "test:motion": "node tests/motion-favicon.mjs",
+    "favicons": "node scripts/favicons.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/geist": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "@fontsource/manrope": "5.3.0",
+    "@fontsource/open-sans": "5.3.0",
+    "@fontsource/roboto": "5.3.0",
+    "@mercuryworkshop/epoxy-transport": "3.0.1",
+    "@mercuryworkshop/scramjet": "2.0.67-alpha.2",
+    "@mercuryworkshop/scramjet-controller": "0.0.14",
+    "@mercuryworkshop/scramjet-utils": "0.0.3",
+    "@mercuryworkshop/wisp-js": "0.4.1",
+    "acorn": "8.14.0",
+    "acorn-walk": "8.3.4",
+    "ipaddr.js": "2.5.0",
+    "libcurl.js": "0.7.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1"
+  }
+}

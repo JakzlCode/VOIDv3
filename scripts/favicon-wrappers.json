@@ -1,0 +1,18 @@
+{
+  "white": [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><image x=\"4\" y=\"11.00493305144468\" width=\"56.55250176180409\" height=\"43.33192389006342\" preserveAspectRatio=\"xMidYMid meet\" href=\"data:image/png;base64,",
+    "\"/></svg>\n"
+  ],
+  "black": [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><image x=\"4.0000000000000036\" y=\"10.687769784172662\" width=\"57.73237410071942\" height=\"44.23597122302158\" preserveAspectRatio=\"xMidYMid meet\" href=\"data:image/png;base64,",
+    "\"/></svg>\n"
+  ],
+  "light-purple": [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><image x=\"1.2523364485981325\" y=\"7.9470404984423695\" width=\"62.49844236760124\" height=\"47.88785046728972\" preserveAspectRatio=\"xMidYMid meet\" href=\"data:image/png;base64,",
+    "\"/></svg>\n"
+  ],
+  "dark-purple": [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><image x=\"2.3578947368421055\" y=\"8.147368421052633\" width=\"60.33684210526316\" height=\"46.23157894736842\" preserveAspectRatio=\"xMidYMid meet\" href=\"data:image/png;base64,",
+    "\"/></svg>\n"
+  ]
+}

@@ -1,0 +1,14 @@
+import {chromium} from 'playwright';
+import {browserPath} from './browser-path.mjs';
+import {pathToFileURL} from 'node:url';
+import {writeFile} from 'node:fs/promises';
+const source=`<title>Script transformation benchmark</title><h1>Script benchmark</h1><button id="run">Run scripts</button><p id="count">0</p><script>document.querySelector('#run').onclick=()=>{window.executions=0;const body=Array.from({length:300},(_,i)=>'function f'+i+'(){return window.location.href;}').join('')+'window.executions++;document.querySelector(\"#count\").textContent=window.executions;';for(let i=0;i<18;i++){const script=document.createElement('script');script.textContent=body;document.head.appendChild(script);}};</script>`;
+const fixture='https://httpbin.org/base64/'+Buffer.from(source).toString('base64'),results=[];
+const browser=await chromium.launch({headless:true,executablePath:browserPath()});
+try{for(const version of ['before','after'])for(let run=1;run<=3;run++){
+ const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(15000);
+ try{const start=performance.now();await page.goto(pathToFileURL(version==='before'?'/tmp/VOID-III-before-js.html':process.cwd()+'/VOID-III.html').href);await page.locator('#settings-button').click();await page.locator('[data-section=advanced]').click();await page.waitForFunction(()=>document.querySelector('#proxy-info').textContent.includes('Ready'),null,{timeout:60000});const initializationMs=performance.now()-start,load=performance.now();await page.locator('#address').fill(fixture);await page.locator('#address').press('Enter');const frame=page.frameLocator('#engine').frameLocator('iframe');await frame.locator('#run').waitFor({timeout:45000});const documentMs=performance.now()-load,begin=performance.now();await frame.locator('#run').click();await frame.locator('#count').filter({hasText:/^18$/}).waitFor({timeout:30000});const interactionMs=performance.now()-begin;
+  await page.locator('#metrics-button').click();await page.locator('#metrics-refresh:not([disabled])').waitFor();const rows=await page.locator('.metrics-group dl>div').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>[node.querySelector('dt').textContent,node.querySelector('dd').textContent])));const result={version,run,initializationMs:Math.round(initializationMs),documentMs:Math.round(documentMs),interactionMs:Math.round(interactionMs),transformCpuMs:rows['JavaScript transform CPU'],cacheHits:rows['Reused script transformations']||'Unavailable'};results.push(result);console.log(JSON.stringify(result));
+ }catch(error){results.push({version,run,error:error.message});console.log(version,run,error.message);}finally{await context.close();await writeFile('test-results/javascript-performance.json',JSON.stringify(results,null,2));}
+}}finally{await browser.close();}
+if(results.some(result=>result.error))process.exitCode=1;

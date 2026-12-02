@@ -1,0 +1,48 @@
+/* Navigation and selector take intrinsic space; the address form owns the rest. */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;container:browser-toolbar / inline-size}
+.toolbar>#search-engine{width:max-content;max-width:40%}
+.toolbar>.address-bar{flex:1 1 0%;width:auto;min-width:min(100%,280px);max-width:none;margin:0}
+.address-tools{--address-tool-size:clamp(24px,calc(var(--control-height) - 8px),32px);--address-tool-gap:clamp(2px,calc(var(--control-gap) / 2),6px);display:flex;align-items:center;flex:0 0 auto;gap:0;height:100%}
+.address-tools-group{width:calc(var(--address-tool-size) * 4 + var(--address-tool-gap) * 3);margin-inline-end:var(--address-tool-gap);opacity:1;overflow:hidden;transition:width var(--menu-time) var(--ease),margin-inline-end var(--menu-time) var(--ease),opacity var(--menu-time) var(--ease)}
+.address-tools-icons{display:flex;align-items:center;gap:var(--address-tool-gap);width:calc(var(--address-tool-size) * 4 + var(--address-tool-gap) * 3);min-width:0}
+.address-bar .address-tools .icon-button{width:var(--address-tool-size);height:var(--address-tool-size);padding:0;display:grid;place-items:center;flex:none}
+.address-bar .address-tools .icon-button svg{width:16px;height:16px;display:block}
+.address-bar .address-tools .icon-button:hover:not(:disabled){background:var(--raised)}
+.address-bar[data-tools-expanded=false] .address-tools-group{width:0;margin-inline-end:0;opacity:0;pointer-events:none}
+.address-tools #bookmark-current[aria-pressed=true] svg{fill:currentColor}
+.address-tools #address-tools-toggle{width:22px;border:0;background:transparent;color:var(--faint)}
+.address-tools #address-tools-toggle svg{width:11px;stroke-width:1.65}
+.address-tools #address-tools-toggle:hover,.address-tools #address-tools-toggle:focus-visible{color:var(--text);background:transparent}
+.address-tools #address-tools-toggle:focus-visible svg{color:var(--accent-ink)}
+#sync-appearance{max-width:100%;white-space:normal;height:auto;min-height:var(--control-height);padding-block:8px;line-height:1.35}.settings-panel .appearance-sync-note{margin:0 0 var(--setting-row-gap);padding-inline:var(--setting-row-padding);font-size:calc(var(--font-size) - 2px);color:var(--muted);line-height:1.6}
+@media(max-width:640px){
+ .toolbar{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--toolbar-gap)}
+ .toolbar>.sidebar-toggle{grid-column:1;grid-row:1}
+ .toolbar>.navigation{grid-column:2;grid-row:1}
+ .toolbar>#search-engine{grid-column:3;grid-row:1;justify-self:end;width:max-content;max-width:100%;min-width:0}
+ .toolbar>.address-bar{grid-column:1/-1;grid-row:2;width:100%}
+ .address-tools{--address-tool-size:26px;--address-tool-gap:3px}
+}
+
+/* Container width includes sidebar changes. Compact labels deliberately, never by wrapping. */
+.start-row{container:home-search / inline-size}
+.start-row>#start-engine{max-width:50%}
+@container browser-toolbar (max-width:600px){
+ #search-engine .dropdown-label{display:none}
+}
+@container home-search (max-width:400px){
+ #start-engine .dropdown-label{display:none}
+}
+
+.address-text{--address-text-size:calc(var(--font-size) - 2px);position:relative;display:grid;grid-template:100%/minmax(0,1fr);flex:1 1 0%;min-width:0;height:100%}
+.address-text #address,.address-display{
+ grid-area:1/1;min-width:0;width:100%;height:100%;margin:0;padding:0;border:0;
+ font:500 var(--address-text-size)/calc(var(--control-height) - 2px) var(--address-font,var(--mono));
+ letter-spacing:normal;
+}
+.address-text #address{appearance:none}
+.address-display{pointer-events:none;white-space:pre;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.address-display strong{color:var(--text);font-weight:inherit}
+@media(max-width:640px){.address-text{--address-text-size:10px}}
+.address-text:has(.address-display:not([hidden])) #address:not(:focus){color:transparent}
+.address-text:focus-within .address-display{visibility:hidden}

@@ -1,0 +1,7 @@
+export class TabFullscreen {
+ constructor(container,{document:doc=globalThis.document,active,notify,changed=()=>{}}){Object.assign(this,{container,doc,active,notify,changed,owner:null,generation:0});this.listener=()=>{if(doc.fullscreenElement!==container)this.owner=null;changed(this.owner);};doc.addEventListener('fullscreenchange',this.listener);}
+ async enter(tab){if(!tab||tab.home||!/^https?:/.test(tab.url)){this.notify('Open a website before using Fullscreen Tab.');return false;}if(!this.container.requestFullscreen){this.notify('Fullscreen is unavailable in this browser.');return false;}const generation=++this.generation;this.owner=tab.id;try{await this.container.requestFullscreen();if(generation!==this.generation||this.active()?.id!==tab.id||this.active()?.home||!/^https?:/.test(this.active()?.url||'')){await this.exit();return false;}this.listener();return this.doc.fullscreenElement===this.container;}catch{if(generation!==this.generation)return false;this.owner=null;this.changed(null);this.notify('The browser did not allow fullscreen. Use the button from a direct click.');return false;}}
+ async exit(){this.generation++;if(this.doc.fullscreenElement===this.container)try{await this.doc.exitFullscreen();}catch{this.notify('Use Escape to leave fullscreen.');}if(this.doc.fullscreenElement!==this.container){this.owner=null;this.changed(null);}}
+ sync(tab){if(this.owner&&(!tab||tab.id!==this.owner||tab.home||!/^https?:/.test(tab.url)))void this.exit();}
+ destroy(){void this.exit();this.doc.removeEventListener('fullscreenchange',this.listener);}
+}

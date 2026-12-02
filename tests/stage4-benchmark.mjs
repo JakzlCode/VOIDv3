@@ -1,0 +1,22 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import os from 'node:os';
+import {build} from 'esbuild';
+import {FixtureDOMParser} from './stage3-dom-fixture.mjs';
+const root=resolve(import.meta.dirname,'..'),source=resolve(process.argv[2]||root),label=process.argv[3]||'candidate',require=createRequire(import.meta.url);
+async function bundled(file){const result=await build({entryPoints:[resolve(source,file)],bundle:true,format:'esm',platform:'node',write:false,plugins:[{name:'pinned-parser',setup(p){p.onResolve({filter:/^acorn(?:-walk)?$/},args=>({path:require.resolve(args.path)}));}}]});return import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));}
+const {Renderer}=await bundled('standalone/renderer.js'),{resourceScope}=await bundled('standalone/resource-cache.js'),{createProxyFetch}=await bundled('standalone/fetch.js');globalThis.DOMParser=FixtureDOMParser;
+const bytes=s=>new TextEncoder().encode(s).buffer,base='https://bench.example/page';
+function fixture(){let requests=0;const page={id:'bench',tokens:new Set(),controller:new AbortController(),entries:[],index:0},renderer=new Renderer({preferences:{shortcuts:{}},emit(){},jar:{cookieHeader:()=>'',snapshot:()=>({cookies:'',local:{},session:{}})},transport:{async fetch(url){requests++;return{url,status:200,headers:[['content-type','image/svg+xml']],bytes:bytes('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')};}}});const context=renderer.context(page,base);return{page,renderer,context,requests:()=>requests,close(){page.controller.abort();renderer.release(page);}};}
+const script=Array.from({length:200},(_,i)=>`function f${i}(location){return location.href;}\n`).join('')+'globalThis.read=()=>location.href;';
+const workloads={
+ 'static-html':async f=>{for(let i=0;i<12;i++)await f.renderer.html('<html><head><title>Fixture</title></head><body><h1>Fixture</h1><p>Static</p><a href="next">Next</a></body></html>',f.context);},
+ 'css-heavy':async f=>{const css=Array.from({length:80},(_,i)=>`.item${i}{--label:"url(unused.png)";background:url(asset${i%20}.svg#${i})}`).join('\n');for(let i=0;i<12;i++)await f.renderer.css(css,base,f.context);},
+ 'javascript-heavy':async f=>{for(let i=0;i<40;i++)await f.renderer.inlineScript(script,resourceScope(f.context,f.page.controller.signal));},
+ 'image-heavy':async f=>{await Promise.all(Array.from({length:160},(_,i)=>f.renderer.resource('https://bench.example/image'+i%40+'.svg#'+i,resourceScope(f.context,f.page.controller.signal))));},
+ 'dynamic-requests':async f=>{const fetch=createProxyFetch(v=>new URL(v,base).href,globalThis.fetch,async(_,m)=>({url:m.url,status:200,headers:[['content-type','application/json']],bytes:bytes('{"ok":true}')}));for(let i=0;i<120;i++){const r=await fetch('/api?i='+i,{method:'POST',body:JSON.stringify({i}),headers:{'Content-Type':'application/json'}});if(!(await r.json()).ok)throw new Error('Invalid response');}}
+};
+const output={label,source,kind:'Controlled in-process CPU/memory benchmark; no browser or Wisp/network timing',environment:{node:process.version,platform:process.platform,architecture:process.arch,cpu:os.cpus()[0]?.model,gc:typeof globalThis.gc==='function'},warmup:2,iterations:7,workloads:{}};
+for(const [name,run]of Object.entries(workloads)){const measurements=[];for(let iteration=-2;iteration<7;iteration++){globalThis.gc?.();const heapBefore=process.memoryUsage().heapUsed,f=fixture(),start=performance.now();await run(f);const durationMs=performance.now()-start,heapAllocated=process.memoryUsage().heapUsed-heapBefore,requests=f.requests(),cacheHits=f.context.transformHits||0;const closeStart=performance.now();f.close();const closeMs=performance.now()-closeStart;globalThis.gc?.();if(iteration>=0)measurements.push({durationMs,heapAllocated,retainedHeapDelta:process.memoryUsage().heapUsed-heapBefore,requests,cacheHits,closeMs,liveContexts:f.renderer.contexts.size});}const sorted=measurements.map(m=>m.durationMs).sort((a,b)=>a-b);output.workloads[name]={medianMs:sorted[3],minMs:sorted[0],maxMs:sorted.at(-1),measurements};}
+await writeFile(resolve(root,'test-results/stage4/'+label+'-benchmark.json'),JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(Object.fromEntries(Object.entries(output.workloads).map(([name,v])=>[name,{medianMs:v.medianMs,requests:v.measurements[0].requests,cacheHits:v.measurements[0].cacheHits}])),null,2));

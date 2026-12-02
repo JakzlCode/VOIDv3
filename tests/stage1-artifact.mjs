@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';import {readFile,writeFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {spawnSync} from 'node:child_process';import {resolve} from 'node:path';import {parse} from 'acorn';import {full} from 'acorn-walk';import {validateStandaloneOutput} from '../scripts/standalone-output.mjs';
+const root=resolve(import.meta.dirname,'..'),candidate=resolve(root,process.argv[2]||'candidates/stage1/VOID-III.html'),release=resolve(root,'VOID-III.html');
+assert.notEqual(candidate,release,'Verification expects a separate candidate, not an overwritten release.');
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const original=await readFile(release),bytes=await readFile(candidate),html=bytes.toString(),old=original.toString();
+const baseline=(await readFile(resolve(root,'backups/stage1-baseline/SHA256.txt'),'utf8')).split(/\s+/)[0];assert.equal(digest(original),baseline,'Existing release must remain byte-identical.');
+validateStandaloneOutput(html);validateStandaloneOutput(old);
+const moduleRE=/<script type="module">([\s\S]*?)<\/script>/;
+assert.equal(html.replace(moduleRE,''),old.replace(moduleRE,''),'Static shell, styles, and branding must remain unchanged.');
+const script=moduleRE.exec(html)[1],literals=[],ast=parse(script,{ecmaVersion:'latest',sourceType:'module'});
+full(ast,node=>{if(node.type==='Literal'&&typeof node.value==='string')literals.push(node.value);});
+const wasm=literals.filter(s=>s.startsWith('data:application/octet-stream;base64,')).map(s=>Buffer.from(s.split(',')[1],'base64')).filter(b=>b.subarray(0,4).equals(Buffer.from([0,97,115,109])));
+assert.equal(wasm.length,1);assert.equal(WebAssembly.validate(wasm[0]),true);
+assert.equal(digest(wasm[0]),digest(await readFile(resolve(root,'node_modules/libcurl.js/libcurl.wasm'))),'Embedded WASM must match the pinned dependency.');
+const archives=literals.filter(s=>s.startsWith('data:application/gzip;base64,'));assert.equal(archives.length,1);
+const archive=Buffer.from(archives[0].split(',')[1],'base64');
+const checkedSources=['standalone/connection.js','standalone/network-policy.js','standalone/transport.js','standalone/proxy.js','standalone/renderer.js','standalone/session.js','standalone/page-runtime.js','standalone/javascript.js','public/app.js','public/settings-view.js','scripts/standalone.mjs','tests/relay-reliability.test.mjs','tests/proxy-recovery.test.mjs','tests/libcurl-lifecycle.test.mjs'];
+for(const file of checkedSources){const contents=spawnSync('tar',['-xzOf','-',file],{input:archive,maxBuffer:16*1024*1024});assert.equal(contents.status,0,`${file} must be in the source archive`);assert.equal(digest(contents.stdout),digest(await readFile(resolve(root,file))),`${file} archive is stale`);}
+for(const required of ['RECOVERING','UNAVAILABLE','The HTTP session has been retired.','The request waited too long for a connection. Retry the page.'])assert.ok(script.includes(required),`Updated runtime missing: ${required}`);
+const runtimeAssets=literals.filter(s=>/^data:(?:image\/|font\/)/.test(s));assert.ok(runtimeAssets.length>20);
+assert.doesNotMatch(html.replace(moduleRE,''),/<(?:script|link)[^>]+(?:src|href)=["'](?:\/|https?:)/i);
+const result={date:new Date().toISOString(),candidate,bytes:bytes.length,sha256:digest(bytes),releaseUnchanged:true,releaseSha256:digest(original),inlineModuleParsed:true,staticShellStylesAndBrandingUnchanged:true,wasm:{bytes:wasm[0].length,valid:true,sha256:digest(wasm[0]),matchesPinnedDependency:true},embeddedSourceMatches:checkedSources,bundledAssetLiterals:runtimeAssets.length,updatedRuntimePresent:true,newExternalFrontendDependencies:false,browserStartup:'Not tested',liveWisp:'Not tested',liveWebsiteLoading:'Not tested',releaseAccepted:false};
+await writeFile(resolve(root,'test-results/stage1/verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));

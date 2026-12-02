@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+import {browserPath} from './browser-path.mjs';
+import {getGoogleFonts} from '../public/google-fonts-catalog.js';
+
+const root=process.env.VOID_BENCH_OUTPUT||'test-results/stage7-settings-ui-reliability';
+const [file,label='chromium',mode='candidate']=process.argv.slice(2);
+const version=(await readFile(file,'utf8')).match(/<meta name="application-version" content="([^"]+)">/)?.[1];
+await mkdir(root,{recursive:true});
+const browser=await chromium.launch({executablePath:browserPath(),chromiumSandbox:true});
+const report={file,browser:browser.version(),checks:[],startup:[],errors:[],fontDownloads:[]};
+try{
+ for(let i=0;i<3;i++){
+  const ctx=await browser.newContext({viewport:{width:1240,height:860},reducedMotion:'reduce'});
+  await ctx.routeWebSocket('**/*',ws=>ws.close());
+  await ctx.addInitScript(()=>{if(window===top&&!localStorage.getItem('void-iii:settings'))localStorage.setItem('void-iii:settings',JSON.stringify({scrollingWarningDismissed:true,shortcuts:{panic:'F8'},panic:{enabled:true,action:'home'},starredSettings:['appearance.theme','appearance.font','appearance.accent']}));});
+  const page=await ctx.newPage(),cdp=await ctx.newCDPSession(page);
+  await cdp.send('Performance.enable');
+  page.on('pageerror',error=>report.errors.push(error.message));
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForFunction(()=>window.__VOID_APP_INITIALIZED__);
+  await cdp.send('HeapProfiler.collectGarbage');
+  report.startup.push({...await page.evaluate(()=>{const m=performance.getEntriesByType('navigation')[0];return {dom:m.domContentLoadedEventEnd,load:m.loadEventEnd};}),heap:(await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='JSHeapUsedSize').value});
+  if(i<2){await ctx.close();continue;}
+  const section=async id=>{if(!await page.locator('.settings-panel').isVisible())await page.locator('#settings-button').click();await page.locator(`[data-section=${id}]`).click();};
+  const shot=name=>page.screenshot({path:`${root}/${label}-${name}.png`});
+  const choose=async(label,value)=>{await page.getByRole('combobox',{name:label,exact:true}).click();await page.getByRole('option',{name:value,exact:true}).click();};
+  const prefs=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('void-iii:settings')));
+  await section('appearance');
+  await page.locator('.host-tab-preview').scrollIntoViewIfNeeded();
+  await page.emulateMedia({colorScheme:'dark'});
+  await shot('tab-preview');
+  await page.getByRole('button',{name:'Browse Fonts',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Browse Google Fonts'}),search=dialog.getByRole('searchbox');
+  await dialog.waitFor();await dialog.locator('[data-google-font]').first().waitFor();await shot('fonts');
+  if(mode==='baseline'){
+   await page.keyboard.press('Escape');await section('general');
+   await page.locator('#customize-context-menu').click();await shot('context');
+   await ctx.close();continue;
+  }
+  assert.equal(await dialog.locator('[data-google-font]').count(),30);
+  assert.match(await dialog.locator('[data-font-page]').innerText(),/2043 families/);
+  await dialog.getByRole('button',{name:'Next',exact:true}).click();
+  assert.match(await dialog.locator('[data-font-page]').innerText(),/Page 2/);
+  await dialog.getByRole('combobox',{name:'Sort fonts'}).click();await dialog.getByRole('option',{name:'Z to A',exact:true}).click();
+  assert.match(await dialog.locator('[data-google-font]').first().innerText(),/^Z/);
+  await dialog.getByRole('combobox',{name:'Font category'}).click();await dialog.getByRole('option',{name:'Monospace',exact:true}).click();
+  await search.fill('Datatype');
+  const row=dialog.locator('[data-google-font=datatype]');await row.waitFor();
+  const target=(await getGoogleFonts()).find(font=>font.id==='datatype');
+  assert(target.source.endsWith('.ttf'));
+  // Save the exact Google Fonts response, then prove the stored bytes survive an offline reload.
+  ctx.on('response',response=>{if(response.url()===target.source)report.fontDownloads.push(response.status());});
+  await row.getByRole('button',{name:'Preview Datatype'}).click();
+  await page.waitForFunction(()=>document.querySelector('.font-browser-status')?.textContent.includes('Previewing Datatype'),null,{timeout:25000});
+  await dialog.getByRole('textbox',{name:'Preview text'}).fill('VOID III 123');
+  assert.equal(await row.locator('[data-font-sample]').innerText(),'VOID III 123');
+  await row.getByRole('button',{name:'Install Datatype'}).click();
+  await row.getByRole('button',{name:'Apply Datatype'}).click();
+  await row.getByRole('button',{name:'Selected Datatype'}).waitFor();
+  await page.keyboard.press('Escape');
+  const installed=(await prefs()).appearance.font;assert.match(installed,/^custom-font-/);
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForFunction(id=>[...document.fonts].some(face=>face.family==='VOID-'+id&&face.status==='loaded'),installed);
+  await ctx.setOffline(false);
+  report.checks.push('Full catalog, category/name/sort filters, paging, preview, actual download and offline font reload');
+
+  // Font Manager chrome must drive its own list and leave the Settings scroll offset alone.
+  await section('appearance');
+  const list=page.locator('.font-manager-list');
+  await page.locator('.font-manager-heading').scrollIntoViewIfNeeded();
+  const sb=await page.locator('.font-manager-heading').boundingBox();
+  const settingsScroll=()=>page.locator('.settings-panel').evaluate(n=>n.scrollTop);
+  await list.evaluate(n=>n.scrollTop=0);
+  const before=await settingsScroll();
+  await page.mouse.move(sb.x+10,sb.y+10);await page.mouse.wheel(0,160);
+  await page.waitForFunction(()=>document.querySelector('.font-manager-list').scrollTop>0);
+  assert.equal(await settingsScroll(),before);
+  // Compare OS color preference independently of VOID III’s selected theme.
+  await page.locator('.host-tab-preview').scrollIntoViewIfNeeded();
+  await page.emulateMedia({colorScheme:'dark'});const dark=await page.locator('.host-tab-preview').evaluate(n=>getComputedStyle(n).backgroundColor);
+  await page.emulateMedia({colorScheme:'light'});assert.notEqual(await page.locator('.host-tab-preview').evaluate(n=>getComputedStyle(n).backgroundColor),dark);
+  await page.locator('[data-logo-choice=white]').scrollIntoViewIfNeeded();await shot('logo-previews');
+
+  const add=async(button,color,commit=true)=>{
+   await button.click();const picker=page.locator('.color-picker-dialog');
+   await picker.getByRole('textbox',{name:'Hex'}).fill(color);
+   if(commit)await picker.locator('#picker-apply').click();else await page.keyboard.press('Escape');
+   await picker.waitFor({state:'detached'});
+  };
+  const appearanceAdd=page.locator('#custom-accent');
+  for(const color of ['#123456','#234567','#345678'])await add(appearanceAdd,color);
+  await page.getByRole('button',{name:'Custom accent #123456',exact:true}).click();
+  await add(appearanceAdd,'#abcdef');
+  assert.deepEqual((await prefs()).appearance.customAccents,['#345678','#123456','#abcdef']);
+  await add(appearanceAdd,'#876543',false);
+  assert.deepEqual((await prefs()).appearance.customAccents,['#345678','#123456','#abcdef']);
+  await shot('appearance-accents');
+  await page.locator('#quick-settings-button').click();
+  const quick=page.locator('.quick-settings');
+  assert.deepEqual((await quick.locator('.quick-row>label').allTextContents()).filter(Boolean),['Theme','Accent','Search engine','Bookmarks bar','Tabs','Density','Reduce motion']);
+  await quick.getByRole('button',{name:'Custom accent #abcdef',exact:true}).hover();
+  await quick.getByRole('button',{name:'Remove custom accent #abcdef'}).click();
+  assert.equal((await prefs()).appearance.accent,'#123456');
+  await shot('quick-accents');
+  await page.keyboard.press('Escape');
+  report.checks.push('Font Manager scroll isolation, OS Tab Preview, fixed toolbar order and synchronized accent add, cancel, eviction and removal');
+
+  await section('general');
+  const favorites=page.locator('.quick-access-label');
+  assert.equal(await favorites.count(),3);
+  await favorites.nth(1).focus();await page.keyboard.press('ArrowUp');
+  assert.equal((await prefs()).starredSettings[0],'appearance.font');
+  await favorites.nth(0).dragTo(favorites.nth(2),{targetPosition:{x:20,y:28}});
+  assert.notEqual((await prefs()).starredSettings[0],'appearance.font');
+  const openEditor=()=>page.locator('#customize-context-menu').click();
+  await openEditor();
+  const editor=page.getByRole('dialog',{name:'Customize Context Menu'}),preview=editor.locator('[data-menu-preview]');
+  const available=editor.locator('.context-editor-list');
+  const removable=preview.locator('[data-removable=true]').first();
+  const editorSize=()=>editor.evaluate(n=>({width:n.offsetWidth,height:n.offsetHeight}));
+  const beforeDrag=await editorSize();
+  await removable.dragTo(available,{targetPosition:{x:20,y:45}});
+  assert.deepEqual(await editorSize(),beforeDrag);
+  const draftCount=await preview.locator('[data-position]').count();
+  assert.equal((await prefs()).contextMenuLayout.interface,undefined);
+  await shot('context');
+  await page.mouse.click(2,2);
+  await editor.waitFor({state:'detached'});
+  await openEditor();assert(await preview.locator('[data-position]').count()>draftCount);
+  await preview.locator('[data-removable=true]').first().focus();await page.keyboard.press('Delete');
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  assert((await prefs()).contextMenuLayout.interface.sequence);
+  report.checks.push('Keyboard and pointer reorder, drag-to-remove, outside dismissal, explicit Save');
+
+  await section('privacy');await choose('Panic action','Navigate to URL');
+  assert(await page.locator('#panic-enabled').isChecked());
+  await page.locator('#panic-url').fill('/tmp/file name.html');
+  await page.locator('#panic-form').getByRole('button',{name:'Save',exact:true}).click();
+  assert.equal((await prefs()).panic.url,'file:///tmp/file%20name.html');
+  assert.equal(await page.locator('#panic-form [role=status]').getAttribute('data-success'),'true');
+  await page.locator('#panic-url').fill('javascript:alert(1)');await page.locator('#panic-form').getByRole('button',{name:'Save',exact:true}).click();
+  assert.equal(await page.locator('#panic-form [role=status]').getAttribute('data-success'),'false');
+  await section('appearance');
+  const testPopup=page.getByRole('button',{name:'Test Popup',exact:true});
+  await testPopup.scrollIntoViewIfNeeded();
+  const box=await testPopup.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+  assert.equal(await testPopup.evaluate(n=>getComputedStyle(n).scale),'none');
+  await page.mouse.move(1,1);await page.mouse.up();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const range=page.locator('[data-slider=animationSpeed]');
+  await range.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  assert(await range.evaluate(node=>node.matches(':focus-visible')));
+  const ring=await range.evaluate(n=>{const css=getComputedStyle(n);return [css.outlineStyle,css.borderRadius];});
+  assert.deepEqual(ring,['solid','999px']);
+  await range.press('Home');
+  assert.equal(await range.inputValue(),'0');
+  report.checks.push('Reduced-motion button press stays stationary and keyboard focus follows the slider shape');
+  await section('about');assert((await page.locator('.settings-panel').innerText()).includes('Version '+version));
+  assert.equal(await page.locator('.footer-brand [data-version]').innerText(),'v'+version);
+  assert.equal(report.errors.length,0);
+  report.checks.push('Panic state preservation, local path and feedback, unsafe URL rejection and matching current versions');
+  await ctx.close();
+ }
+}finally{await browser.close();await writeFile(`${root}/${label}.json`,JSON.stringify(report,null,2));}
