@@ -26,7 +26,7 @@ VOID III is a browser-style web proxy you can open from a single HTML file. Ente
 **JAKZL** created VOID III and is its main developer.
 
 <p align="center">
-  <img src=".github/media/screens/home.png" alt="VOID III home in the Void theme with its address bar, search field and vertical tabs">
+  <img src=".github/media/screens/home.svg" alt="VOID III home in the Void theme with its address bar, search field and vertical tabs">
 </p>
 
 <h2 align="center">Getting started</h2>
@@ -57,33 +57,140 @@ flowchart LR
 
 <h2 align="center">Features</h2>
 
-**Appearance.** Pick Void, Midnight or Paper. Set your accent, logo, fonts, motion and scrollbar style.
+**Appearance.** Pick Void, Midnight or Paper, then choose the logo and accent color. Adjust the size and spacing of the interface, control animation and popup blur, and tune how scrolling feels.
+
+<details>
+<summary>Appearance screenshots</summary>
 
 <p align="center">
-  <img src=".github/media/screens/midnight.png" width="352" alt="Midnight theme in Appearance settings">
-  <img src=".github/media/screens/paper.png" width="352" alt="Paper theme in Appearance settings">
+  <a href=".github/media/screens/midnight.png"><img src=".github/media/screens/midnight.svg" width="720" alt="Midnight theme in Appearance settings"></a>
 </p>
-
-**Fonts and tabs.** Browse Google Fonts or import your own. Choose horizontal or vertical tabs, change their appearance, restore closed tabs, manage tab audio and open a tab fullscreen.
 
 <p align="center">
-  <img src=".github/media/screens/google-fonts.png" width="352" alt="Google Fonts catalog with inline samples">
-  <img src=".github/media/screens/tab-icons.png" width="352" alt="Tab title and icon controls with a live preview">
+  <a href=".github/media/screens/paper.png"><img src=".github/media/screens/paper.svg" width="720" alt="Paper theme in Appearance settings"></a>
 </p>
 
-**Personal controls.** Edit shortcuts and right-click menus, star frequently used settings, add search engines, export preferences and configure the Panic Key.
+</details>
+
+**Fonts and tabs.** Set separate fonts for the interface and address bar, browse Google Fonts, or import your own. Arrange your internal tabs horizontally or vertically, restore closed tabs, control audio, and open a website fullscreen. You can also edit the title and favicon shown on the host browser tab.
+
+<details>
+<summary>Font and tab screenshots</summary>
 
 <p align="center">
-  <img src=".github/media/screens/context-menu.png" width="352" alt="Customize Context Menu dialog">
-  <img src=".github/media/screens/quick-settings.png" width="352" alt="Quick Settings toolbar popover">
+  <a href=".github/media/screens/google-fonts.png"><img src=".github/media/screens/google-fonts.svg" width="720" alt="Google Fonts catalog with inline samples"></a>
 </p>
-
-**Connection tools.** Check your connection, see what your tabs are loading and track performance. VOID III gives the tab you’re using priority.
 
 <p align="center">
-  <img src=".github/media/screens/browser-metrics.png" width="352" alt="Browser Metrics panel">
-  <img src=".github/media/screens/request-monitor.png" width="352" alt="Request Activity panel">
+  <a href=".github/media/screens/tab-icons.png"><img src=".github/media/screens/tab-icons.svg" width="720" alt="Tab title and icon controls with a live preview"></a>
 </p>
+
+</details>
+
+**Personal controls.** Save and organize bookmarks, add search engines, edit keyboard shortcuts and right-click menus, and star frequently used settings for Quick Access. Set up a Panic Key action or export a portable profile to move supported preferences and bookmarks between copies of VOID III.
+
+<details>
+<summary>Personal control screenshots</summary>
+
+<p align="center">
+  <a href=".github/media/screens/context-menu.png"><img src=".github/media/screens/context-menu.svg" width="720" alt="Customize Context Menu dialog"></a>
+</p>
+
+<p align="center">
+  <a href=".github/media/screens/quick-settings.png"><img src=".github/media/screens/quick-settings.svg" width="720" alt="Quick Settings toolbar popover"></a>
+</p>
+
+</details>
+
+**Connection tools.** Pick a Wisp server yourself or let VOID III choose one. Test servers in Settings, follow page loads in Request Activity, and use Browser Metrics and Logs to see what happened when a page fails.
+
+<details>
+<summary>Connection tool screenshots</summary>
+
+<p align="center">
+  <a href=".github/media/screens/browser-metrics.png"><img src=".github/media/screens/browser-metrics.svg" width="720" alt="Browser Metrics panel"></a>
+</p>
+
+<p align="center">
+  <a href=".github/media/screens/request-monitor.png"><img src=".github/media/screens/request-monitor.svg" width="720" alt="Request Activity panel"></a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Full feature list</strong></summary>
+
+#### Browsing and tabs
+
+- **Standalone browsing.** Open VOID III from a single HTML file. The interface and networking engine are bundled, and websites load through a Wisp relay.
+- **Startup and new tabs.** Start on Home, use your new-tab preference, restore your previous tabs, or open a custom URL. New tabs can show Home or a blank page.
+- **Navigation.** Use Home, Back, Forward, Reload, and the address bar. Each tab keeps its own history, and website links that request a new window can open in a VOID III tab.
+- **Address bar and toolbar.** Enter addresses or search terms, choose a simplified or full URL display, and collapse extra toolbar controls or the sidebar.
+- **Tab layout and management.** Choose horizontal or vertical tabs, drag to reorder them, duplicate website tabs, reopen closed tabs, or close one, several, or all tabs.
+- **Tab audio.** Mute individual tabs or adjust supported audio from 0% to 200% in 1% increments.
+- **Fullscreen.** Expand the current website tab and exit using Escape or the on-screen control.
+
+#### Bookmarks and search
+
+- **Bookmark management.** Save the current page or add a bookmark manually. Search, edit, reorder, copy, and remove bookmarks, or open them in the current tab or a new one.
+- **Bookmark icons.** Preview each bookmark and use a detected favicon, an icon URL, an uploaded image, or the generic bookmark icon.
+- **Bookmark placement.** Access bookmarks from Home or the bookmarks bar. Set the bar vertically or horizontally, or hide it while keeping your bookmarks.
+- **Built-in search engines.** Choose Bing, DuckDuckGo, Google, or Brave Search. Switch from Home, the address bar, Quick Settings, or Browsing settings.
+- **Custom search engines.** Set an engine name, a URL template, a shortcut prefix, and an icon. Edit, enable, disable, restore, or delete entries where applicable.
+- **Search behavior.** Turn address bar search on or off and choose whether searches open in the current tab or a new tab.
+
+#### Themes, fonts, and appearance
+
+- **Themes.** Choose Void, Midnight, or Paper. The theme previews reflect your accent and tab layout.
+- **Accent colors.** Pick Purple, Rose, Blue, Sage, or Amber, or save up to three custom accents using the color picker, hex, or RGB values.
+- **VOID III logo.** Choose Automatic, White, or Black. Automatic picks a logo color to suit the background.
+- **Interface sizing.** Adjust corner radius, interface density, tab width, font size, sidebar width, control height, control spacing, panel spacing, and menu roundness. Reset individual sliders or restore appearance defaults.
+- **Font choices.** Set the interface and address bar fonts independently. Choose SF Pro where available, System Default, Inter, JetBrains Mono, Geist, Manrope, DM Sans, IBM Plex Sans, Roboto, or Open Sans.
+- **Font Manager.** Import, preview, apply, or remove WOFF, WOFF2, TrueType, and OpenType files, and restore the default font.
+- **Google Fonts browser.** Search, filter, sort, and page through the catalog. Preview fonts inline with custom text and size, try them in the interface, and install individual fonts for offline use.
+- **Animation and popup blur.** Adjust animation speed, use Reduce Motion, or change the blur behind centered popups and preview it with Test Popup.
+- **Scrollbars and elastic scrolling.** Control custom interface scrollbars and experimental website scrollbars independently. Tune the stretch and rebound with Elasticity and Bounceback Strength.
+- **Host browser tab appearance.** Set a custom title and favicon, choose a VOID III, Google, Microsoft, or Blank preset, or upload a PNG, JPEG, static SVG, or ICO. Tab Preview shows how it will look in your browser’s color scheme.
+- **Appearance sync.** Apply appearance changes to other open VOID III copies when browser storage permits it.
+
+#### Settings and controls
+
+- **Settings navigation.** Browse seven sections, reopen the last section, or search by setting name or related terms and jump to the matching control.
+- **Quick Access.** Star supported settings and reorder them in General settings. Changes stay in sync with the original controls.
+- **Quick Settings.** Change theme, accent, search engine, bookmark visibility, tab layout, interface density, and motion from the toolbar.
+- **Keyboard shortcuts.** Set shortcuts for tab actions, tab positions 1–9, navigation, the address bar, Home, Settings, and Panic Key. Apply the Option or Alt preset, reset bindings, and see warnings for conflicts or browser-reserved keys.
+- **Custom right-click menus.** Use them in the interface, on supported websites, or turn them off. Edit the layouts for tabs, links, bookmarks, and webpage content with a live preview, drag-and-drop, section dividers, undo, and reset.
+- **Website context actions.** Open or copy links and images, copy selected text, and search selected text with your current engine.
+
+#### Privacy, sessions, and data
+
+- **About:blank launch.** Open a separate VOID III instance in `about:blank` from Settings or on startup when the browser allows it.
+- **Panic Key.** Set and test a shortcut that returns Home, switches to an internal settings page, opens a destination in the current or a new browser tab, or attempts to close the host tab. Supported actions can also close other internal VOID III tabs.
+- **Close confirmations.** Choose whether to confirm before closing multiple tabs or leaving VOID III with eligible website tabs open.
+- **Session restore and settings sync.** Save tab addresses between sessions and sync settings automatically when browser storage permits it.
+- **Portable profiles.** Export and import supported preferences, bookmarks, and tab addresses between copies of VOID III.
+- **Data controls.** Clear navigation history, clear proxied website cookies and storage, or reset browser preferences separately.
+
+#### Wisp and performance
+
+- **Wisp selection.** Let VOID III choose an enabled relay, select one manually, or enable automatic fallback for manual mode.
+- **Relay management.** Enable or disable built-in relays, add or remove custom servers, and restore defaults.
+- **Relay tests and recovery.** Test one server or all servers, cancel a batch test, and see connection status, test history, timings, and recovery information.
+- **Connection diagnostics.** Check the proxy engine and transport, run Test Connection, review recent connection events, and copy diagnostics.
+- **Request scheduling.** Choose adaptive or fixed concurrency, set a request limit, and give the active tab priority while background requests keep moving.
+- **Request Activity.** See active, queued, completed, and failed requests, recent script responses, and scheduling details.
+- **Browser Metrics.** See session stats, connection timings, request counters, page load and rendering timings, and available storage and memory data. Refresh manually or let the panel update while it’s open.
+- **Logs.** Review, refresh, copy, and clear the current view of recent app, connection, and script diagnostics.
+
+#### Website support and project information
+
+- **Website rendering.** Load HTTP and HTTPS pages in isolated tabs with supported styles, images, fonts, media, nested frames, and scripts.
+- **Website interactions.** Use supported forms, redirects, same-page navigation, network requests, and WebSockets. Supported sites can store cookies and use local or per-tab session storage through VOID III.
+- **Loading and error feedback.** See when pages are loading, read error messages and HTTP status explanations, and retry or edit the address from the error page.
+- **Changelog and credits.** See the current version, read the release history, and find project, font, scrollbar, and dependency credits.
+- **Source and licenses.** View component notices and download the standalone source from About & Credits.
+
+</details>
 
 <h2 align="center">Comparison</h2>
 
@@ -114,25 +221,25 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 [Full results and test method](docs/gust-benchmark.md) · [Historical VOID III benchmarks](docs/benchmark-summary.md)
 
 <p align="center">
-  <img src=".github/media/performance/startup.svg" width="352" alt="Time for the app to appear and the address bar to be ready">
-  <img src=".github/media/performance/website.svg" width="352" alt="Time for four test pages to finish loading">
+  <img src=".github/media/performance/startup.svg" width="560" alt="Time for the app to appear and the address bar to be ready">
+  <img src=".github/media/performance/website.svg" width="560" alt="Time for four test pages to finish loading">
 </p>
 
 <details>
 <summary>See more charts and compare features</summary>
 
 <p align="center">
-  <img src=".github/media/performance/connection.svg" width="352" alt="Time to open the first connection and get ready to browse">
-  <img src=".github/media/performance/tabs.svg" width="352" alt="Time to finish loading one, two, five and ten tabs">
+  <img src=".github/media/performance/connection.svg" width="560" alt="Time to open the first connection and get ready to browse">
+  <img src=".github/media/performance/tabs.svg" width="560" alt="Time to finish loading one, two, five and ten tabs">
 </p>
 
 <p align="center">
-  <img src=".github/media/performance/memory.svg" width="352" alt="Browser memory use at startup and with five tabs loaded">
-  <img src=".github/media/performance/cpu.svg" width="352" alt="Time spent processing test pages">
+  <img src=".github/media/performance/memory.svg" width="560" alt="Browser memory use at startup and with five tabs loaded">
+  <img src=".github/media/performance/cpu.svg" width="560" alt="Time spent processing test pages">
 </p>
 
 <p align="center">
-  <img src=".github/media/performance/size.svg" width="352" alt="Download size in megabytes">
+  <img src=".github/media/performance/size.svg" width="560" alt="Download size in megabytes">
 </p>
 
 <div align="center">
