@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="260" viewBox="0 0 820 260" role="img" aria-labelledby="title desc"><title id="title">VOID III compared with GUST</title><desc id="desc">GUST median elapsed time divided by VOID III median elapsed time. Five trials per app for each test.</desc><rect x="1" y="1" width="818" height="258" rx="18" fill="#211630" stroke="#6e4e95"/><g font-family="system-ui,sans-serif"><text x="30" y="35" fill="#e8dcf4" font-size="16" font-weight="700">Measured elapsed-time ratios</text><rect x="30" y="53" width="366" height="86" rx="11" fill="#342348"/><text x="48" y="87" fill="#e5cbff" font-size="29" font-weight="700">58.8×</text><text x="48" y="109" fill="#fff" font-size="13" font-weight="600">Cold address bar ready</text><text x="48" y="128" fill="#dbcae9" font-size="12">179.6 ms VOID III · 10,564.2 ms GUST</text><rect x="424" y="53" width="366" height="86" rx="11" fill="#342348"/><text x="442" y="87" fill="#e5cbff" font-size="29" font-weight="700">15.3×</text><text x="442" y="109" fill="#fff" font-size="13" font-weight="600">First selected-relay upgrade</text><text x="442" y="128" fill="#dbcae9" font-size="12">674.9 ms VOID III · 10,305.7 ms GUST</text><rect x="30" y="149" width="366" height="86" rx="11" fill="#342348"/><text x="48" y="183" fill="#e5cbff" font-size="29" font-weight="700">16.5×</text><text x="48" y="205" fill="#fff" font-size="13" font-weight="600">API fixture finished</text><text x="48" y="224" fill="#dbcae9" font-size="12">107.2 ms VOID III · 1,764.3 ms GUST</text><rect x="424" y="149" width="366" height="86" rx="11" fill="#342348"/><text x="442" y="183" fill="#e5cbff" font-size="29" font-weight="700">20.6×</text><text x="442" y="205" fill="#fff" font-size="13" font-weight="600">Ten sequential tab loads</text><text x="442" y="224" fill="#dbcae9" font-size="12">369.9 ms VOID III · 7,602.1 ms GUST</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 172" width="800" height="172" role="img" aria-labelledby="title description">
+  <title id="title">How long the tests took</title>
+  <desc id="description">GUST time divided by VOID III time for each test.</desc>
+  <rect x="1" y="1" width="798" height="170" rx="16" fill="#211630" stroke="#6e4e95"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="400.0" y="29" fill="#e8dcf4" font-size="17" font-weight="700" text-anchor="middle">How long the tests took</text>
+    <rect x="10.0" y="46" width="187.5" height="111" rx="11" fill="#342348"/>
+    <text x="103.75" y="82" fill="#e5cbff" font-size="28" font-weight="700" text-anchor="middle">58.8×</text>
+    <text x="103.75" y="103" fill="#fff" font-size="13" font-weight="650" text-anchor="middle">Address bar ready</text>
+    <text x="103.75" y="124" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">VOID III  179.6 ms</text>
+    <text x="103.75" y="142" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">GUST  10,564.2 ms</text>
+    <rect x="207.5" y="46" width="187.5" height="111" rx="11" fill="#342348"/>
+    <text x="301.25" y="82" fill="#e5cbff" font-size="28" font-weight="700" text-anchor="middle">15.3×</text>
+    <text x="301.25" y="103" fill="#fff" font-size="13" font-weight="650" text-anchor="middle">First connection opens</text>
+    <text x="301.25" y="124" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">VOID III  674.9 ms</text>
+    <text x="301.25" y="142" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">GUST  10,305.7 ms</text>
+    <rect x="405.0" y="46" width="187.5" height="111" rx="11" fill="#342348"/>
+    <text x="498.75" y="82" fill="#e5cbff" font-size="28" font-weight="700" text-anchor="middle">16.5×</text>
+    <text x="498.75" y="103" fill="#fff" font-size="13" font-weight="650" text-anchor="middle">Test page finished</text>
+    <text x="498.75" y="124" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">VOID III  107.2 ms</text>
+    <text x="498.75" y="142" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">GUST  1,764.3 ms</text>
+    <rect x="602.5" y="46" width="187.5" height="111" rx="11" fill="#342348"/>
+    <text x="696.25" y="82" fill="#e5cbff" font-size="28" font-weight="700" text-anchor="middle">20.6×</text>
+    <text x="696.25" y="103" fill="#fff" font-size="13" font-weight="650" text-anchor="middle">Ten tabs loaded</text>
+    <text x="696.25" y="124" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">VOID III  369.9 ms</text>
+    <text x="696.25" y="142" fill="#e8dcf4" font-size="12" font-weight="400" text-anchor="middle">GUST  7,602.1 ms</text>
+  </g>
+</svg>

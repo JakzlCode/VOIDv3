@@ -221,25 +221,25 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 [Full results and test method](docs/gust-benchmark.md) · [Historical VOID III benchmarks](docs/benchmark-summary.md)
 
 <p align="center">
-  <img src=".github/media/performance/startup.svg" width="560" alt="Time for the app to appear and the address bar to be ready">
-  <img src=".github/media/performance/website.svg" width="560" alt="Time for four test pages to finish loading">
+  <img src=".github/media/performance/startup.svg" width="728" alt="Time for the app to appear and the address bar to be ready">
+  <img src=".github/media/performance/website.svg" width="728" alt="Time for four test pages to finish loading">
 </p>
 
 <details>
 <summary>See more charts and compare features</summary>
 
 <p align="center">
-  <img src=".github/media/performance/connection.svg" width="560" alt="Time to open the first connection and get ready to browse">
-  <img src=".github/media/performance/tabs.svg" width="560" alt="Time to finish loading one, two, five and ten tabs">
+  <img src=".github/media/performance/connection.svg" width="728" alt="Time to open the first connection and get ready to browse">
+  <img src=".github/media/performance/tabs.svg" width="728" alt="Time to finish loading one, two, five and ten tabs">
 </p>
 
 <p align="center">
-  <img src=".github/media/performance/memory.svg" width="560" alt="Browser memory use at startup and with five tabs loaded">
-  <img src=".github/media/performance/cpu.svg" width="560" alt="Time spent processing test pages">
+  <img src=".github/media/performance/memory.svg" width="728" alt="Browser memory use at startup and with five tabs loaded">
+  <img src=".github/media/performance/cpu.svg" width="728" alt="Time spent processing test pages">
 </p>
 
 <p align="center">
-  <img src=".github/media/performance/size.svg" width="560" alt="Download size in megabytes">
+  <img src=".github/media/performance/size.svg" width="728" alt="Download size in megabytes">
 </p>
 
 <div align="center">

@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 485" width="800" height="485" role="img"><title>Controlled website completion</title><desc>Loopback Wisp relay. Median · lower is better.</desc><rect x="1" y="1" width="798" height="483" rx="18" fill="#f7f4fb" stroke="#ded5e9"/><g font-family="system-ui, sans-serif" fill="#221a30"><text x="26" y="35" font-size="23" font-weight="700">Controlled website completion</text><text x="26" y="65" font-size="13" fill="#4f435d">Loopback Wisp relay · Median · lower is better</text><circle cx="615" cy="30" r="6" fill="#6d40b5"/><text x="628" y="35" font-size="13">VOID III</text><circle cx="713" cy="30" r="6" fill="#767481"/><text x="726" y="35" font-size="13">GUST</text><text x="26" y="100" font-size="14" font-weight="650">static</text><rect x="26" y="109" width="17.07" height="14" rx="6" fill="#6d40b5"/><text x="696" y="121" font-size="13">58 ms</text><rect x="26" y="133" width="450.75" height="14" rx="6" fill="#767481"/><text x="696" y="145" font-size="13">1,541 ms</text><text x="26" y="192" font-size="14" font-weight="650">resources</text><rect x="26" y="201" width="49.86" height="14" rx="6" fill="#6d40b5"/><text x="696" y="213" font-size="13">170 ms</text><text x="26" y="237" font-size="13" fill="#5d4e6a">No comparable observation</text><text x="26" y="284" font-size="14" font-weight="650">scripts</text><rect x="26" y="293" width="25.23" height="14" rx="6" fill="#6d40b5"/><text x="696" y="305" font-size="13">86 ms</text><rect x="26" y="317" width="562.96" height="14" rx="6" fill="#767481"/><text x="696" y="329" font-size="13">1,924 ms</text><text x="26" y="376" font-size="14" font-weight="650">api</text><rect x="26" y="385" width="31.38" height="14" rx="6" fill="#6d40b5"/><text x="696" y="397" font-size="13">107 ms</text><rect x="26" y="409" width="516.15" height="14" rx="6" fill="#767481"/><text x="696" y="421" font-size="13">1,764 ms</text><text x="26" y="465" font-size="12" fill="#5d4e6a">Bars start at zero. The methodology lists sample counts, ranges and timeouts.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 412" width="352" height="412" role="img" aria-labelledby="title description">
+  <title id="title">Test page loading</title>
+  <desc id="description">Controlled page tests. Median time or size, with lower values preferred.</desc>
+  <rect x="1" y="1" width="350" height="410" rx="16" fill="#f7f4fb" stroke="#ded5e9"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="176" y="29" fill="#221a30" font-size="19" font-weight="700" text-anchor="middle">Test page loading</text>
+    <text x="176" y="48" fill="#4f435d" font-size="12" font-weight="400" text-anchor="middle">Controlled page tests</text>
+    <circle cx="107" cy="68" r="4.5" fill="#6d40b5"/>
+    <text x="117" y="72" fill="#221a30" font-size="12" font-weight="400" text-anchor="start">VOID III</text>
+    <circle cx="207" cy="68" r="4.5" fill="#767481"/>
+    <text x="217" y="72" fill="#221a30" font-size="12" font-weight="400" text-anchor="start">GUST</text>
+    <text x="16" y="101" fill="#221a30" font-size="12" font-weight="650" text-anchor="start">Simple page</text>
+    <rect x="16" y="109" width="6.29" height="10" rx="4" fill="#6d40b5"/>
+    <text x="336" y="118" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">58 ms</text>
+    <rect x="16" y="127" width="166.07" height="10" rx="4" fill="#767481"/>
+    <text x="336" y="136" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">1,541 ms</text>
+    <text x="16" y="173" fill="#221a30" font-size="12" font-weight="650" text-anchor="start">Page with images and styling</text>
+    <rect x="16" y="181" width="18.37" height="10" rx="4" fill="#6d40b5"/>
+    <text x="336" y="190" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">170 ms</text>
+    <text x="16" y="208" fill="#5d4e6a" font-size="11" font-weight="400" text-anchor="start">No result to compare</text>
+    <text x="16" y="245" fill="#221a30" font-size="12" font-weight="650" text-anchor="start">Page that runs scripts</text>
+    <rect x="16" y="253" width="9.30" height="10" rx="4" fill="#6d40b5"/>
+    <text x="336" y="262" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">86 ms</text>
+    <rect x="16" y="271" width="207.41" height="10" rx="4" fill="#767481"/>
+    <text x="336" y="280" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">1,924 ms</text>
+    <text x="16" y="317" fill="#221a30" font-size="12" font-weight="650" text-anchor="start">Page that loads extra data</text>
+    <rect x="16" y="325" width="11.56" height="10" rx="4" fill="#6d40b5"/>
+    <text x="336" y="334" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">107 ms</text>
+    <rect x="16" y="343" width="190.16" height="10" rx="4" fill="#767481"/>
+    <text x="336" y="352" fill="#221a30" font-size="12" font-weight="400" text-anchor="end">1,764 ms</text>
+    <text x="176" y="397" fill="#5d4e6a" font-size="11" font-weight="400" text-anchor="middle">Bars start at zero · Lower is better</text>
+  </g>
+</svg>
