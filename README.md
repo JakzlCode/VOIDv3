@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="latest.html?raw=true">Download VOID III</a></strong> ·
+  <strong><a href="VOID%20III.html?raw=true">Download VOID III</a></strong> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#comparison">Comparison</a>
 </p>
@@ -31,7 +31,7 @@ VOID III is a browser-style web proxy you can open from a single HTML file. Ente
 
 <h2 align="center">Getting started</h2>
 
-1. [Download latest.html](latest.html?raw=true). On the GitHub file view, choose **Download raw file**.
+1. [Download VOID III.html](VOID%20III.html?raw=true). On the GitHub file view, choose **Download raw file**.
 2. Open the file in Chromium or Opera GX. Enter a web address or search in the address bar.
 3. Open **Settings → Advanced → Proxy / Wisp Servers** to check the connection. Use the status pill beside Browser Metrics to open Request Activity.
 
