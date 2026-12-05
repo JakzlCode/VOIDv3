@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <strong><a href="VOID%20III.html?raw=true">Download VOID III</a></strong> ·
+  <strong><a href="VOID%20III.html?raw=true">Download</a></strong> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#comparison">Comparison</a>
 </p>
 
 <p align="center">
-  <strong>Official websites</strong> ·
+  <strong>Official websites</strong>:
   <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> ·
   <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a>
 </p>
