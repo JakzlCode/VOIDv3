@@ -39,19 +39,10 @@ If everything stalls, check for a connected relay in Advanced and try the automa
 
 <h2 align="center">How it works</h2>
 
-When you open a website, VOID III uses a Wisp relay, a remote server that fetches the site and sends it back to your tab. The interface and networking engine are packaged in the HTML file. You need internet access and a working relay.
+1. Open the downloaded HTML file from your device. It contains both the VOID III interface and its networking engine.
+2. Enter a web address. A Wisp relay fetches the requested page and sends it back to VOID III to display in your tab.
 
-<div align="center">
-
-```mermaid
-flowchart LR
-    A[You] --> B[VOID III]
-    B <--> C[Networking engine]
-    C <-->|Wisp| D[Relay]
-    D <--> E[Website]
-```
-
-</div>
+A school can block a hosted proxy by blocking its domain. Once you've downloaded VOID III, the interface opens from your files and has no hosted proxy domain to block. Opening the file and loading websites are separate. A managed device can restrict local HTML files, and a school network can restrict connections to the relays that browsing depends on.
 
 [Learn more about the architecture](docs/standalone.md)
 
@@ -196,24 +187,16 @@ flowchart LR
 
 [GUST](https://github.com/nautilus-os/GUST) inspired VOID III’s single-file design. Both can open websites in tabs from a local HTML file. Here’s how long each took to do a few common things in our tests.
 
-<div align="center">
+🟪 **VOID III** · 🟦 **GUST**
 
-| What we timed | VOID III | GUST |
-| --- | ---: | ---: |
-| Address bar ready on first launch | **179.6 ms** | **10,564.2 ms** |
-| First connection opens | **674.9 ms** | **10,305.7 ms** |
-| One test page finishes loading | **107.2 ms** | **1,764.3 ms** |
-| Ten tabs load one at a time | **369.9 ms** | **7,602.1 ms** |
+| Measurement | VOID III | GUST | VOID III speed |
+| --- | --- | --- | --- |
+| Address bar ready on first launch | 🟪<br>179.6 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,564.2 ms | **58.8x faster** |
+| First connection opens | 🟪<br>674.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,305.7 ms | **15.3x faster** |
+| One test page finishes loading | 🟪<br>107.2 ms | 🟦🟦<br>1,764.3 ms | **16.5x faster** |
+| Ten tabs load one at a time | 🟪<br>369.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>7,602.1 ms | **20.6x faster** |
 
-</div>
-
-```mermaid
-xychart-beta horizontal
-    title "How many times as long GUST took"
-    x-axis ["Address bar ready (58.8)", "First connection (15.3)", "Test page loaded (16.5)", "Ten tabs loaded (20.6)"]
-    y-axis "GUST time ÷ VOID III time" 0 --> 60
-    bar [58.8, 15.3, 16.5, 20.6]
-```
+Each pair uses the same scale as the other bars in that chart. The bars are rounded to whole blocks, with at least one block for a measured value. Exact values appear below the bars. Speed ratios use GUST's time divided by VOID III's time.
 
 These are median times from five trials per app and test. The tests used VOID III v1.4.10 and GUST at commit `acf0c47`, both opened as local files in Chromium. The first connection measures the time from opening the file until it connects to the server that fetches websites. The page and tab results come from controlled tests. Both apps displayed all three real sites when already connected. There were too few timings on the same connection to rank their speed on those sites.
 
@@ -221,68 +204,69 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 
 [Full results and test method](docs/gust-benchmark.md) · [Historical VOID III benchmarks](docs/benchmark-summary.md)
 
-```mermaid
-xychart-beta horizontal
-    title "From file to address bar"
-    x-axis ["First launch · Visible · VOID III (84)", "First launch · Visible · GUST (268)", "Repeat launch · Visible · VOID III (80)", "Repeat launch · Visible · GUST (108)", "First launch · Ready · VOID III (179.6)", "First launch · Ready · GUST (10564.2)", "Repeat launch · Ready · VOID III (125)", "Repeat launch · Ready · GUST (9984)"]
-    y-axis "Milliseconds" 0 --> 11000
-    bar [84, 268, 80, 108, 179.6, 10564.2, 125, 9984]
-```
+### From file to address bar
 
-```mermaid
-xychart-beta horizontal
-    title "Test page loading"
-    x-axis ["Simple page · VOID III (58)", "Simple page · GUST (1541)", "Images and styling · VOID III (170)", "Scripts · VOID III (86)", "Scripts · GUST (1924)", "Extra data · VOID III (107.2)", "Extra data · GUST (1764.3)"]
-    y-axis "Milliseconds" 0 --> 2000
-    bar [58, 1541, 170, 86, 1924, 107.2, 1764.3]
-```
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| First launch, app visible | 🟪<br>84 ms | 🟦<br>268 ms |
+| Repeat launch, app visible | 🟪<br>80 ms | 🟦<br>108 ms |
+| First launch, address bar ready | 🟪<br>179.6 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,564.2 ms |
+| Repeat launch, address bar ready | 🟪<br>125 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>9,984 ms |
+
+### Test page loading
+
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| Simple page | 🟪<br>58 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,541 ms |
+| Images and styling | 🟪<br>170 ms | No comparable time |
+| Scripts | 🟪<br>86 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,924 ms |
+| Extra data | 🟪<br>107.2 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,764.3 ms |
 
 GUST had no comparable completion time for the images-and-styling test.
 
 <details>
 <summary>See more charts and compare features</summary>
 
-```mermaid
-xychart-beta horizontal
-    title "Connecting to browse"
-    x-axis ["First connection · VOID III (674.9)", "First connection · GUST (10305.7)", "Engine starts · VOID III (212)", "Engine starts · GUST (409)", "Connection check · VOID III (1304)"]
-    y-axis "Milliseconds since launch" 0 --> 11000
-    bar [674.9, 10305.7, 212, 409, 1304]
-```
+### Connecting to browse
+
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| First connection | 🟪<br>674.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,305.7 ms |
+| Engine starts | 🟪<br>212 ms | 🟦<br>409 ms |
+| Connection check | 🟪🟪<br>1,304 ms | No comparable time |
 
 The built-in connection check timing is available for VOID III only.
 
-```mermaid
-xychart-beta horizontal
-    title "Loading tabs one at a time"
-    x-axis ["1 tab · VOID III (25)", "1 tab · GUST (785)", "2 tabs · VOID III (59)", "2 tabs · GUST (1562)", "5 tabs · VOID III (166)", "5 tabs · GUST (3818)", "10 tabs · VOID III (369.9)", "10 tabs · GUST (7602.1)"]
-    y-axis "Total milliseconds" 0 --> 8000
-    bar [25, 785, 59, 1562, 166, 3818, 369.9, 7602.1]
-```
+### Loading tabs one at a time
 
-```mermaid
-xychart-beta horizontal
-    title "Browser memory use"
-    x-axis ["Address bar ready · VOID III (6.49)", "Address bar ready · GUST (4.41)", "400 ms later · VOID III (6.49)", "400 ms later · GUST (4.01)", "With five tabs · VOID III (7.97)", "With five tabs · GUST (9.01)"]
-    y-axis "MiB" 0 --> 10
-    bar [6.49, 4.41, 6.49, 4.01, 7.97, 9.01]
-```
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| 1 tab | 🟪<br>25 ms | 🟦<br>785 ms |
+| 2 tabs | 🟪<br>59 ms | 🟦🟦🟦<br>1,562 ms |
+| 5 tabs | 🟪<br>166 ms | 🟦🟦🟦🟦🟦🟦🟦<br>3,818 ms |
+| 10 tabs | 🟪<br>369.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>7,602.1 ms |
 
-```mermaid
-xychart-beta horizontal
-    title "Page processing time"
-    x-axis ["Simple page · VOID III (41)", "Simple page · GUST (253)", "Scripts · VOID III (33)", "Scripts · GUST (282)", "Extra data · VOID III (40)", "Extra data · GUST (278)"]
-    y-axis "Milliseconds" 0 --> 300
-    bar [41, 253, 33, 282, 40, 278]
-```
+### Browser memory use
 
-```mermaid
-xychart-beta horizontal
-    title "Standalone download size"
-    x-axis ["VOID III (9.82)", "GUST (3.82)"]
-    y-axis "MB" 0 --> 10
-    bar [9.82, 3.82]
-```
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| Address bar ready | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>6.49 MiB | 🟦🟦🟦🟦🟦🟦🟦<br>4.41 MiB |
+| 400 ms later | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>6.49 MiB | 🟦🟦🟦🟦🟦🟦<br>4.01 MiB |
+| With five tabs loaded | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>7.97 MiB | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>9.01 MiB |
+
+### Page processing time
+
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| Simple page | 🟪🟪<br>41 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>253 ms |
+| Scripts | 🟪🟪<br>33 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>282 ms |
+| Extra data | 🟪🟪<br>40 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>278 ms |
+
+### Standalone download size
+
+| Measurement | VOID III | GUST |
+| --- | --- | --- |
+| HTML file | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>9.82 MB | 🟦🟦🟦🟦🟦<br>3.82 MB |
 
 <div align="center">
 
