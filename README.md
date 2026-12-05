@@ -207,12 +207,13 @@ flowchart LR
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(max-width: 767px)" srcset=".github/media/performance/highlights-compact.svg">
-    <img src=".github/media/performance/highlights.svg" alt="GUST took 58.8× as long to get the address bar ready, 15.3× as long to open the first connection, 16.5× as long to load a test page and 20.6× as long to load ten tabs.">
-  </picture>
-</p>
+```mermaid
+xychart-beta horizontal
+    title "How many times as long GUST took"
+    x-axis ["Address bar ready (58.8)", "First connection (15.3)", "Test page loaded (16.5)", "Ten tabs loaded (20.6)"]
+    y-axis "GUST time ÷ VOID III time" 0 --> 60
+    bar [58.8, 15.3, 16.5, 20.6]
+```
 
 These are median times from five trials per app and test. The tests used VOID III v1.4.10 and GUST at commit `acf0c47`, both opened as local files in Chromium. The first connection measures the time from opening the file until it connects to the server that fetches websites. The page and tab results come from controlled tests. Both apps displayed all three real sites when already connected. There were too few timings on the same connection to rank their speed on those sites.
 
@@ -220,27 +221,68 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 
 [Full results and test method](docs/gust-benchmark.md) · [Historical VOID III benchmarks](docs/benchmark-summary.md)
 
-<p align="center">
-  <img src=".github/media/performance/startup.svg" width="728" alt="Time for the app to appear and the address bar to be ready">
-  <img src=".github/media/performance/website.svg" width="728" alt="Time for four test pages to finish loading">
-</p>
+```mermaid
+xychart-beta horizontal
+    title "From file to address bar"
+    x-axis ["First launch · Visible · VOID III (84)", "First launch · Visible · GUST (268)", "Repeat launch · Visible · VOID III (80)", "Repeat launch · Visible · GUST (108)", "First launch · Ready · VOID III (179.6)", "First launch · Ready · GUST (10564.2)", "Repeat launch · Ready · VOID III (125)", "Repeat launch · Ready · GUST (9984)"]
+    y-axis "Milliseconds" 0 --> 11000
+    bar [84, 268, 80, 108, 179.6, 10564.2, 125, 9984]
+```
+
+```mermaid
+xychart-beta horizontal
+    title "Test page loading"
+    x-axis ["Simple page · VOID III (58)", "Simple page · GUST (1541)", "Images and styling · VOID III (170)", "Scripts · VOID III (86)", "Scripts · GUST (1924)", "Extra data · VOID III (107.2)", "Extra data · GUST (1764.3)"]
+    y-axis "Milliseconds" 0 --> 2000
+    bar [58, 1541, 170, 86, 1924, 107.2, 1764.3]
+```
+
+GUST had no comparable completion time for the images-and-styling test.
 
 <details>
 <summary>See more charts and compare features</summary>
 
-<p align="center">
-  <img src=".github/media/performance/connection.svg" width="728" alt="Time to open the first connection and get ready to browse">
-  <img src=".github/media/performance/tabs.svg" width="728" alt="Time to finish loading one, two, five and ten tabs">
-</p>
+```mermaid
+xychart-beta horizontal
+    title "Connecting to browse"
+    x-axis ["First connection · VOID III (674.9)", "First connection · GUST (10305.7)", "Engine starts · VOID III (212)", "Engine starts · GUST (409)", "Connection check · VOID III (1304)"]
+    y-axis "Milliseconds since launch" 0 --> 11000
+    bar [674.9, 10305.7, 212, 409, 1304]
+```
 
-<p align="center">
-  <img src=".github/media/performance/memory.svg" width="728" alt="Browser memory use at startup and with five tabs loaded">
-  <img src=".github/media/performance/cpu.svg" width="728" alt="Time spent processing test pages">
-</p>
+The built-in connection check timing is available for VOID III only.
 
-<p align="center">
-  <img src=".github/media/performance/size.svg" width="728" alt="Download size in megabytes">
-</p>
+```mermaid
+xychart-beta horizontal
+    title "Loading tabs one at a time"
+    x-axis ["1 tab · VOID III (25)", "1 tab · GUST (785)", "2 tabs · VOID III (59)", "2 tabs · GUST (1562)", "5 tabs · VOID III (166)", "5 tabs · GUST (3818)", "10 tabs · VOID III (369.9)", "10 tabs · GUST (7602.1)"]
+    y-axis "Total milliseconds" 0 --> 8000
+    bar [25, 785, 59, 1562, 166, 3818, 369.9, 7602.1]
+```
+
+```mermaid
+xychart-beta horizontal
+    title "Browser memory use"
+    x-axis ["Address bar ready · VOID III (6.49)", "Address bar ready · GUST (4.41)", "400 ms later · VOID III (6.49)", "400 ms later · GUST (4.01)", "With five tabs · VOID III (7.97)", "With five tabs · GUST (9.01)"]
+    y-axis "MiB" 0 --> 10
+    bar [6.49, 4.41, 6.49, 4.01, 7.97, 9.01]
+```
+
+```mermaid
+xychart-beta horizontal
+    title "Page processing time"
+    x-axis ["Simple page · VOID III (41)", "Simple page · GUST (253)", "Scripts · VOID III (33)", "Scripts · GUST (282)", "Extra data · VOID III (40)", "Extra data · GUST (278)"]
+    y-axis "Milliseconds" 0 --> 300
+    bar [41, 253, 33, 282, 40, 278]
+```
+
+```mermaid
+xychart-beta horizontal
+    title "Standalone download size"
+    x-axis ["VOID III (9.82)", "GUST (3.82)"]
+    y-axis "MB" 0 --> 10
+    bar [9.82, 3.82]
+```
 
 <div align="center">
 
