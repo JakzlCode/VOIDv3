@@ -187,16 +187,29 @@ A school can block a hosted proxy by blocking its domain. Once you've downloaded
 
 [GUST](https://github.com/nautilus-os/GUST) inspired VOID III’s single-file design. Both can open websites in tabs from a local HTML file. Here’s how long each took to do a few common things in our tests.
 
-🟪 **VOID III** · 🟦 **GUST**
+### Benchmark highlights
 
-| Measurement | VOID III | GUST | VOID III speed |
-| --- | --- | --- | --- |
-| Address bar ready on first launch | 🟪<br>179.6 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,564.2 ms | **58.8x faster** |
-| First connection opens | 🟪<br>674.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,305.7 ms | **15.3x faster** |
-| One test page finishes loading | 🟪<br>107.2 ms | 🟦🟦<br>1,764.3 ms | **16.5x faster** |
-| Ten tabs load one at a time | 🟪<br>369.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>7,602.1 ms | **20.6x faster** |
+**Address bar ready on first launch** · **58.8x faster**
 
-Each pair uses the same scale as the other bars in that chart. The bars are rounded to whole blocks, with at least one block for a measured value. Exact values appear below the bars. Speed ratios use GUST's time divided by VOID III's time.
+$\color{#8054D0}\rule{0.340em}{0.55em}$ **VOID III** · 179.6 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 10,564.2 ms
+
+**First connection opens** · **15.3x faster**
+
+$\color{#8054D0}\rule{1.278em}{0.55em}$ **VOID III** · 674.9 ms<br>
+$\color{#367CCB}\rule{19.511em}{0.55em}$ **GUST** · 10,305.7 ms
+
+**One test page finishes loading** · **16.5x faster**
+
+$\color{#8054D0}\rule{0.203em}{0.55em}$ **VOID III** · 107.2 ms<br>
+$\color{#367CCB}\rule{3.340em}{0.55em}$ **GUST** · 1,764.3 ms
+
+**Ten tabs load one at a time** · **20.6x faster**
+
+$\color{#8054D0}\rule{0.700em}{0.55em}$ **VOID III** · 369.9 ms<br>
+$\color{#367CCB}\rule{14.392em}{0.55em}$ **GUST** · 7,602.1 ms
+
+Bars share a scale within each chart. Speed ratios use GUST's time divided by VOID III's time.
 
 These are median times from five trials per app and test. The tests used VOID III v1.4.10 and GUST at commit `acf0c47`, both opened as local files in Chromium. The first connection measures the time from opening the file until it connects to the server that fetches websites. The page and tab results come from controlled tests. Both apps displayed all three real sites when already connected. There were too few timings on the same connection to rank their speed on those sites.
 
@@ -206,21 +219,47 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 
 ### From file to address bar
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| First launch, app visible | 🟪<br>84 ms | 🟦<br>268 ms |
-| Repeat launch, app visible | 🟪<br>80 ms | 🟦<br>108 ms |
-| First launch, address bar ready | 🟪<br>179.6 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,564.2 ms |
-| Repeat launch, address bar ready | 🟪<br>125 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>9,984 ms |
+**First launch, app visible**
+
+$\color{#8054D0}\rule{0.159em}{0.55em}$ **VOID III** · 84 ms<br>
+$\color{#367CCB}\rule{0.507em}{0.55em}$ **GUST** · 268 ms
+
+**Repeat launch, app visible**
+
+$\color{#8054D0}\rule{0.151em}{0.55em}$ **VOID III** · 80 ms<br>
+$\color{#367CCB}\rule{0.204em}{0.55em}$ **GUST** · 108 ms
+
+**First launch, address bar ready**
+
+$\color{#8054D0}\rule{0.340em}{0.55em}$ **VOID III** · 179.6 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 10,564.2 ms
+
+**Repeat launch, address bar ready**
+
+$\color{#8054D0}\rule{0.237em}{0.55em}$ **VOID III** · 125 ms<br>
+$\color{#367CCB}\rule{18.902em}{0.55em}$ **GUST** · 9,984 ms
 
 ### Test page loading
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| Simple page | 🟪<br>58 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,541 ms |
-| Images and styling | 🟪<br>170 ms | No comparable time |
-| Scripts | 🟪<br>86 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,924 ms |
-| Extra data | 🟪<br>107.2 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>1,764.3 ms |
+**Simple page**
+
+$\color{#8054D0}\rule{0.603em}{0.55em}$ **VOID III** · 58 ms<br>
+$\color{#367CCB}\rule{16.019em}{0.55em}$ **GUST** · 1,541 ms
+
+**Images and styling**
+
+$\color{#8054D0}\rule{1.767em}{0.55em}$ **VOID III** · 170 ms<br>
+**GUST** · No comparable time
+
+**Scripts**
+
+$\color{#8054D0}\rule{0.894em}{0.55em}$ **VOID III** · 86 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 1,924 ms
+
+**Extra data**
+
+$\color{#8054D0}\rule{1.114em}{0.55em}$ **VOID III** · 107.2 ms<br>
+$\color{#367CCB}\rule{18.340em}{0.55em}$ **GUST** · 1,764.3 ms
 
 GUST had no comparable completion time for the images-and-styling test.
 
@@ -229,44 +268,85 @@ GUST had no comparable completion time for the images-and-styling test.
 
 ### Connecting to browse
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| First connection | 🟪<br>674.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>10,305.7 ms |
-| Engine starts | 🟪<br>212 ms | 🟦<br>409 ms |
-| Connection check | 🟪🟪<br>1,304 ms | No comparable time |
+**First connection**
+
+$\color{#8054D0}\rule{1.310em}{0.55em}$ **VOID III** · 674.9 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 10,305.7 ms
+
+**Engine starts**
+
+$\color{#8054D0}\rule{0.411em}{0.55em}$ **VOID III** · 212 ms<br>
+$\color{#367CCB}\rule{0.794em}{0.55em}$ **GUST** · 409 ms
+
+**Connection check**
+
+$\color{#8054D0}\rule{2.531em}{0.55em}$ **VOID III** · 1,304 ms<br>
+**GUST** · No comparable time
 
 The built-in connection check timing is available for VOID III only.
 
 ### Loading tabs one at a time
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| 1 tab | 🟪<br>25 ms | 🟦<br>785 ms |
-| 2 tabs | 🟪<br>59 ms | 🟦🟦🟦<br>1,562 ms |
-| 5 tabs | 🟪<br>166 ms | 🟦🟦🟦🟦🟦🟦🟦<br>3,818 ms |
-| 10 tabs | 🟪<br>369.9 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>7,602.1 ms |
+**1 tab**
+
+$\color{#8054D0}\rule{0.066em}{0.55em}$ **VOID III** · 25 ms<br>
+$\color{#367CCB}\rule{2.065em}{0.55em}$ **GUST** · 785 ms
+
+**2 tabs**
+
+$\color{#8054D0}\rule{0.155em}{0.55em}$ **VOID III** · 59 ms<br>
+$\color{#367CCB}\rule{4.109em}{0.55em}$ **GUST** · 1,562 ms
+
+**5 tabs**
+
+$\color{#8054D0}\rule{0.437em}{0.55em}$ **VOID III** · 166 ms<br>
+$\color{#367CCB}\rule{10.045em}{0.55em}$ **GUST** · 3,818 ms
+
+**10 tabs**
+
+$\color{#8054D0}\rule{0.973em}{0.55em}$ **VOID III** · 369.9 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 7,602.1 ms
 
 ### Browser memory use
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| Address bar ready | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>6.49 MiB | 🟦🟦🟦🟦🟦🟦🟦<br>4.41 MiB |
-| 400 ms later | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>6.49 MiB | 🟦🟦🟦🟦🟦🟦<br>4.01 MiB |
-| With five tabs loaded | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>7.97 MiB | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>9.01 MiB |
+**Address bar ready**
+
+$\color{#8054D0}\rule{14.406em}{0.55em}$ **VOID III** · 6.49 MiB<br>
+$\color{#367CCB}\rule{9.789em}{0.55em}$ **GUST** · 4.41 MiB
+
+**400 ms later**
+
+$\color{#8054D0}\rule{14.406em}{0.55em}$ **VOID III** · 6.49 MiB<br>
+$\color{#367CCB}\rule{8.901em}{0.55em}$ **GUST** · 4.01 MiB
+
+**With five tabs loaded**
+
+$\color{#8054D0}\rule{17.691em}{0.55em}$ **VOID III** · 7.97 MiB<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 9.01 MiB
 
 ### Page processing time
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| Simple page | 🟪🟪<br>41 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>253 ms |
-| Scripts | 🟪🟪<br>33 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>282 ms |
-| Extra data | 🟪🟪<br>40 ms | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦<br>278 ms |
+**Simple page**
+
+$\color{#8054D0}\rule{2.908em}{0.55em}$ **VOID III** · 41 ms<br>
+$\color{#367CCB}\rule{17.943em}{0.55em}$ **GUST** · 253 ms
+
+**Scripts**
+
+$\color{#8054D0}\rule{2.340em}{0.55em}$ **VOID III** · 33 ms<br>
+$\color{#367CCB}\rule{20.000em}{0.55em}$ **GUST** · 282 ms
+
+**Extra data**
+
+$\color{#8054D0}\rule{2.837em}{0.55em}$ **VOID III** · 40 ms<br>
+$\color{#367CCB}\rule{19.716em}{0.55em}$ **GUST** · 278 ms
 
 ### Standalone download size
 
-| Measurement | VOID III | GUST |
-| --- | --- | --- |
-| HTML file | 🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪🟪<br>9.82 MB | 🟦🟦🟦🟦🟦<br>3.82 MB |
+**HTML file**
+
+$\color{#8054D0}\rule{20.000em}{0.55em}$ **VOID III** · 9.82 MB<br>
+$\color{#367CCB}\rule{7.780em}{0.55em}$ **GUST** · 3.82 MB
 
 <div align="center">
 
