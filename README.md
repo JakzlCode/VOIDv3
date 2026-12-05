@@ -196,19 +196,22 @@ A school can block a hosted proxy by blocking its domain. Once you've downloaded
 ### Benchmark highlights
 
 > **Address bar ready on first launch** · **58.8x faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.544em}{1.06em}}\rule{31.456em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 179.6 ms &nbsp; · &nbsp; **GUST** · 10,564.2 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.544em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 179.6 ms &nbsp; · &nbsp; **GUST** · 10,564.2 ms
+>
 > **First connection opens** · **15.3x faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{2.044em}{1.06em}}\rule{29.956em}{0em} \\ {\color{#367CCB}\rule{31.217em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 674.9 ms &nbsp; · &nbsp; **GUST** · 10,305.7 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{0.144em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.817em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 674.9 ms &nbsp; · &nbsp; **GUST** · 10,305.7 ms
+>
 > **One test page finishes loading** · **16.5x faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.325em}{1.06em}}\rule{31.675em}{0em} \\ {\color{#367CCB}\rule{5.344em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 107.2 ms &nbsp; · &nbsp; **GUST** · 1,764.3 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.325em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.544em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 107.2 ms &nbsp; · &nbsp; **GUST** · 1,764.3 ms
+>
 > **Ten tabs load one at a time** · **20.6x faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.120em}{1.06em}}\rule{30.880em}{0em} \\ {\color{#367CCB}\rule{23.028em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.120em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.228em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 369.9 ms &nbsp; · &nbsp; **GUST** · 7,602.1 ms
 
-Bars share a scale within each chart. Speed ratios use GUST's time divided by VOID III's time.
+Purple shows VOID III and blue shows GUST. Bars share a scale within each chart. Speed ratios use GUST's time divided by VOID III's time.
 
 These are median times from five trials per app and test. The tests used VOID III v1.4.10 and GUST at commit `acf0c47`, both opened as local files in Chromium. The first connection measures the time from opening the file until it connects to the server that fetches websites. The page and tab results come from controlled tests. Both apps displayed all three real sites when already connected. There were too few timings on the same connection to rank their speed on those sites.
 
@@ -219,31 +222,37 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 ### From file to address bar
 
 > **First launch, app visible**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.255em}{1.06em}}\rule{31.745em}{0em} \\ {\color{#367CCB}\rule{0.812em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 84 ms &nbsp; · &nbsp; **GUST** · 268 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.255em}{1.06em}} \\ {\color{#367CCB}\rule{0.812em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 84 ms &nbsp; · &nbsp; **GUST** · 268 ms
+>
 > **Repeat launch, app visible**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.242em}{1.06em}}\rule{31.758em}{0em} \\ {\color{#367CCB}\rule{0.327em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 80 ms &nbsp; · &nbsp; **GUST** · 108 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.242em}{1.06em}} \\ {\color{#367CCB}\rule{0.327em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 80 ms &nbsp; · &nbsp; **GUST** · 108 ms
+>
 > **First launch, address bar ready**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.544em}{1.06em}}\rule{31.456em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 179.6 ms &nbsp; · &nbsp; **GUST** · 10,564.2 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.544em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 179.6 ms &nbsp; · &nbsp; **GUST** · 10,564.2 ms
+>
 > **Repeat launch, address bar ready**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.379em}{1.06em}}\rule{31.621em}{0em} \\ {\color{#367CCB}\rule{30.242em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.379em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.742em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 125 ms &nbsp; · &nbsp; **GUST** · 9,984 ms
 
 ### Test page loading
 
 > **Simple page**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.965em}{1.06em}}\rule{31.035em}{0em} \\ {\color{#367CCB}\rule{25.630em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 58 ms &nbsp; · &nbsp; **GUST** · 1,541 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.965em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.930em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 58 ms &nbsp; · &nbsp; **GUST** · 1,541 ms
+>
 > **Images and styling**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{2.827em}{1.06em}}\rule{29.173em}{0em} \end{array}`$<br>
-> **VOID III** · 170 ms &nbsp; · &nbsp; **GUST** · No comparable time<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{0.927em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 170 ms &nbsp; · &nbsp; **GUST** · No comparable time
+>
 > **Scripts**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.430em}{1.06em}}\rule{30.570em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 86 ms &nbsp; · &nbsp; **GUST** · 1,924 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.430em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 86 ms &nbsp; · &nbsp; **GUST** · 1,924 ms
+>
 > **Extra data**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.783em}{1.06em}}\rule{30.217em}{0em} \\ {\color{#367CCB}\rule{29.344em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.783em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.844em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 107.2 ms &nbsp; · &nbsp; **GUST** · 1,764.3 ms
 
 GUST had no comparable completion time for the images-and-styling test.
@@ -254,13 +263,15 @@ GUST had no comparable completion time for the images-and-styling test.
 ### Connecting to browse
 
 > **First connection**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{2.096em}{1.06em}}\rule{29.904em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 674.9 ms &nbsp; · &nbsp; **GUST** · 10,305.7 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{0.196em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 674.9 ms &nbsp; · &nbsp; **GUST** · 10,305.7 ms
+>
 > **Engine starts**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.658em}{1.06em}}\rule{31.342em}{0em} \\ {\color{#367CCB}\rule{1.270em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 212 ms &nbsp; · &nbsp; **GUST** · 409 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.658em}{1.06em}} \\ {\color{#367CCB}\rule{1.270em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 212 ms &nbsp; · &nbsp; **GUST** · 409 ms
+>
 > **Connection check**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{4.049em}{1.06em}}\rule{27.951em}{0em} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.249em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 1,304 ms &nbsp; · &nbsp; **GUST** · No comparable time
 
 The built-in connection check timing is available for VOID III only.
@@ -268,46 +279,53 @@ The built-in connection check timing is available for VOID III only.
 ### Loading tabs one at a time
 
 > **1 tab**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.106em}{1.06em}}\rule{31.894em}{0em} \\ {\color{#367CCB}\rule{3.305em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 25 ms &nbsp; · &nbsp; **GUST** · 785 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.106em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.405em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 25 ms &nbsp; · &nbsp; **GUST** · 785 ms
+>
 > **2 tabs**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.249em}{1.06em}}\rule{31.751em}{0em} \\ {\color{#367CCB}\rule{6.575em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 59 ms &nbsp; · &nbsp; **GUST** · 1,562 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.249em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.875em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 59 ms &nbsp; · &nbsp; **GUST** · 1,562 ms
+>
 > **5 tabs**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.699em}{1.06em}}\rule{31.301em}{0em} \\ {\color{#367CCB}\rule{16.071em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 166 ms &nbsp; · &nbsp; **GUST** · 3,818 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{0.699em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.871em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 166 ms &nbsp; · &nbsp; **GUST** · 3,818 ms
+>
 > **10 tabs**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.557em}{1.06em}}\rule{30.443em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.557em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 369.9 ms &nbsp; · &nbsp; **GUST** · 7,602.1 ms
 
 ### Browser memory use
 
 > **Address bar ready**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{23.050em}{1.06em}}\rule{8.950em}{0em} \\ {\color{#367CCB}\rule{15.663em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 6.49 MiB &nbsp; · &nbsp; **GUST** · 4.41 MiB<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.250em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.463em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 6.49 MiB &nbsp; · &nbsp; **GUST** · 4.41 MiB
+>
 > **400 ms later**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{23.050em}{1.06em}}\rule{8.950em}{0em} \\ {\color{#367CCB}\rule{14.242em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 6.49 MiB &nbsp; · &nbsp; **GUST** · 4.01 MiB<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.250em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.942em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 6.49 MiB &nbsp; · &nbsp; **GUST** · 4.01 MiB
+>
 > **With five tabs loaded**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{28.306em}{1.06em}}\rule{3.694em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.706em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 7.97 MiB &nbsp; · &nbsp; **GUST** · 9.01 MiB
 
 ### Page processing time
 
 > **Simple page**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{4.652em}{1.06em}}\rule{27.348em}{0em} \\ {\color{#367CCB}\rule{28.709em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 41 ms &nbsp; · &nbsp; **GUST** · 253 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.852em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.209em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 41 ms &nbsp; · &nbsp; **GUST** · 253 ms
+>
 > **Scripts**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{3.745em}{1.06em}}\rule{28.255em}{0em} \\ {\color{#367CCB}\rule{32.000em}{1.06em}} \end{array}`$<br>
-> **VOID III** · 33 ms &nbsp; · &nbsp; **GUST** · 282 ms<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.845em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \end{array}`$<br>
+> **VOID III** · 33 ms &nbsp; · &nbsp; **GUST** · 282 ms
+>
 > **Extra data**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{4.539em}{1.06em}}\rule{27.461em}{0em} \\ {\color{#367CCB}\rule{31.546em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{0.739em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.146em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 40 ms &nbsp; · &nbsp; **GUST** · 278 ms
 
 ### Standalone download size
 
 > **HTML file**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{32.000em}{1.06em}} \\ {\color{#367CCB}\rule{12.448em}{1.06em}} \end{array}`$<br>
+> $`\begin{array}{l} {\color{#8054D0}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.600em}{1.06em}} \\ {\color{#367CCB}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.900em}{1.06em}\rule{1.048em}{1.06em}} \end{array}`$<br>
 > **VOID III** · 9.82 MB &nbsp; · &nbsp; **GUST** · 3.82 MB
 
 <div align="center">
