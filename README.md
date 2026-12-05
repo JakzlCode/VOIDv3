@@ -29,8 +29,6 @@
 
 VOID III is a browser-style web proxy you can open from a single HTML file. Enter a web address or search, keep sites organized in tabs, save bookmarks, and customize how the workspace looks and feels.
 
-**JAKZL** created VOID III and is its main developer.
-
 <p align="center">
   <img src=".github/media/screens/home.svg" alt="VOID III home in the Void theme with its address bar, search field and vertical tabs">
 </p>
@@ -38,7 +36,7 @@ VOID III is a browser-style web proxy you can open from a single HTML file. Ente
 <h2 align="center">Getting started</h2>
 
 1. [Download VOID III.html](VOID%20III.html?raw=true). On the GitHub file view, choose **Download raw file**.
-2. Open the file in Chromium or Opera GX. Enter a web address or search in the address bar.
+2. Open the file in your web browser. Enter a web address or search in the address bar to begin.
 3. Open **Settings → Advanced → Proxy / Wisp Servers** to check the connection. Use the status pill beside Browser Metrics to open Request Activity.
 
 If everything stalls, check for a connected relay in Advanced and try the automatic relay option. If one site fails, try a simple HTTPS page to confirm the connection. Some sites require browser capabilities that a proxied page cannot use. Browser or network policy can restrict WebSockets, local-file access and persistent storage.
