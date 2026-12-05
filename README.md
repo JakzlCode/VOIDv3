@@ -190,17 +190,17 @@ A school can block a hosted proxy by blocking its domain. Once you've downloaded
 ### Benchmark highlights
 
 > **Address bar ready on first launch** · **58.8x faster**<br>
-> $\color{#8054D0}\rule{0.544em}{1.06em}$ **VOID III** · 179.6 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 10,564.2 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.544em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 179.6 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 10,564.2 ms<br>
 > **First connection opens** · **15.3x faster**<br>
-> $\color{#8054D0}\rule{2.044em}{1.06em}$ **VOID III** · 674.9 ms<br>
-> $\color{#367CCB}\rule{31.217em}{1.06em}$ **GUST** · 10,305.7 ms<br>
+> $\rlap{\color{#8054D0}\rule{2.044em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 674.9 ms<br>
+> $\rlap{\color{#367CCB}\rule{31.217em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 10,305.7 ms<br>
 > **One test page finishes loading** · **16.5x faster**<br>
-> $\color{#8054D0}\rule{0.325em}{1.06em}$ **VOID III** · 107.2 ms<br>
-> $\color{#367CCB}\rule{5.344em}{1.06em}$ **GUST** · 1,764.3 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.325em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 107.2 ms<br>
+> $\rlap{\color{#367CCB}\rule{5.344em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 1,764.3 ms<br>
 > **Ten tabs load one at a time** · **20.6x faster**<br>
-> $\color{#8054D0}\rule{1.120em}{1.06em}$ **VOID III** · 369.9 ms<br>
-> $\color{#367CCB}\rule{23.028em}{1.06em}$ **GUST** · 7,602.1 ms
+> $\rlap{\color{#8054D0}\rule{1.120em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 369.9 ms<br>
+> $\rlap{\color{#367CCB}\rule{23.028em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 7,602.1 ms
 
 Bars share a scale within each chart. Speed ratios use GUST's time divided by VOID III's time.
 
@@ -213,32 +213,32 @@ GUST had the smaller download and used less memory at startup. Settings opened i
 ### From file to address bar
 
 > **First launch, app visible**<br>
-> $\color{#8054D0}\rule{0.255em}{1.06em}$ **VOID III** · 84 ms<br>
-> $\color{#367CCB}\rule{0.812em}{1.06em}$ **GUST** · 268 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.255em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 84 ms<br>
+> $\rlap{\color{#367CCB}\rule{0.812em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 268 ms<br>
 > **Repeat launch, app visible**<br>
-> $\color{#8054D0}\rule{0.242em}{1.06em}$ **VOID III** · 80 ms<br>
-> $\color{#367CCB}\rule{0.327em}{1.06em}$ **GUST** · 108 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.242em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 80 ms<br>
+> $\rlap{\color{#367CCB}\rule{0.327em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 108 ms<br>
 > **First launch, address bar ready**<br>
-> $\color{#8054D0}\rule{0.544em}{1.06em}$ **VOID III** · 179.6 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 10,564.2 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.544em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 179.6 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 10,564.2 ms<br>
 > **Repeat launch, address bar ready**<br>
-> $\color{#8054D0}\rule{0.379em}{1.06em}$ **VOID III** · 125 ms<br>
-> $\color{#367CCB}\rule{30.242em}{1.06em}$ **GUST** · 9,984 ms
+> $\rlap{\color{#8054D0}\rule{0.379em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 125 ms<br>
+> $\rlap{\color{#367CCB}\rule{30.242em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 9,984 ms
 
 ### Test page loading
 
 > **Simple page**<br>
-> $\color{#8054D0}\rule{0.965em}{1.06em}$ **VOID III** · 58 ms<br>
-> $\color{#367CCB}\rule{25.630em}{1.06em}$ **GUST** · 1,541 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.965em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 58 ms<br>
+> $\rlap{\color{#367CCB}\rule{25.630em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 1,541 ms<br>
 > **Images and styling**<br>
-> $\color{#8054D0}\rule{2.827em}{1.06em}$ **VOID III** · 170 ms<br>
+> $\rlap{\color{#8054D0}\rule{2.827em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 170 ms<br>
 > **GUST** · No comparable time<br>
 > **Scripts**<br>
-> $\color{#8054D0}\rule{1.430em}{1.06em}$ **VOID III** · 86 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 1,924 ms<br>
+> $\rlap{\color{#8054D0}\rule{1.430em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 86 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 1,924 ms<br>
 > **Extra data**<br>
-> $\color{#8054D0}\rule{1.783em}{1.06em}$ **VOID III** · 107.2 ms<br>
-> $\color{#367CCB}\rule{29.344em}{1.06em}$ **GUST** · 1,764.3 ms
+> $\rlap{\color{#8054D0}\rule{1.783em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 107.2 ms<br>
+> $\rlap{\color{#367CCB}\rule{29.344em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 1,764.3 ms
 
 GUST had no comparable completion time for the images-and-styling test.
 
@@ -248,13 +248,13 @@ GUST had no comparable completion time for the images-and-styling test.
 ### Connecting to browse
 
 > **First connection**<br>
-> $\color{#8054D0}\rule{2.096em}{1.06em}$ **VOID III** · 674.9 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 10,305.7 ms<br>
+> $\rlap{\color{#8054D0}\rule{2.096em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 674.9 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 10,305.7 ms<br>
 > **Engine starts**<br>
-> $\color{#8054D0}\rule{0.658em}{1.06em}$ **VOID III** · 212 ms<br>
-> $\color{#367CCB}\rule{1.270em}{1.06em}$ **GUST** · 409 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.658em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 212 ms<br>
+> $\rlap{\color{#367CCB}\rule{1.270em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 409 ms<br>
 > **Connection check**<br>
-> $\color{#8054D0}\rule{4.049em}{1.06em}$ **VOID III** · 1,304 ms<br>
+> $\rlap{\color{#8054D0}\rule{4.049em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 1,304 ms<br>
 > **GUST** · No comparable time
 
 The built-in connection check timing is available for VOID III only.
@@ -262,47 +262,47 @@ The built-in connection check timing is available for VOID III only.
 ### Loading tabs one at a time
 
 > **1 tab**<br>
-> $\color{#8054D0}\rule{0.106em}{1.06em}$ **VOID III** · 25 ms<br>
-> $\color{#367CCB}\rule{3.305em}{1.06em}$ **GUST** · 785 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.106em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 25 ms<br>
+> $\rlap{\color{#367CCB}\rule{3.305em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 785 ms<br>
 > **2 tabs**<br>
-> $\color{#8054D0}\rule{0.249em}{1.06em}$ **VOID III** · 59 ms<br>
-> $\color{#367CCB}\rule{6.575em}{1.06em}$ **GUST** · 1,562 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.249em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 59 ms<br>
+> $\rlap{\color{#367CCB}\rule{6.575em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 1,562 ms<br>
 > **5 tabs**<br>
-> $\color{#8054D0}\rule{0.699em}{1.06em}$ **VOID III** · 166 ms<br>
-> $\color{#367CCB}\rule{16.071em}{1.06em}$ **GUST** · 3,818 ms<br>
+> $\rlap{\color{#8054D0}\rule{0.699em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 166 ms<br>
+> $\rlap{\color{#367CCB}\rule{16.071em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 3,818 ms<br>
 > **10 tabs**<br>
-> $\color{#8054D0}\rule{1.557em}{1.06em}$ **VOID III** · 369.9 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 7,602.1 ms
+> $\rlap{\color{#8054D0}\rule{1.557em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 369.9 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 7,602.1 ms
 
 ### Browser memory use
 
 > **Address bar ready**<br>
-> $\color{#8054D0}\rule{23.050em}{1.06em}$ **VOID III** · 6.49 MiB<br>
-> $\color{#367CCB}\rule{15.663em}{1.06em}$ **GUST** · 4.41 MiB<br>
+> $\rlap{\color{#8054D0}\rule{23.050em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 6.49 MiB<br>
+> $\rlap{\color{#367CCB}\rule{15.663em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 4.41 MiB<br>
 > **400 ms later**<br>
-> $\color{#8054D0}\rule{23.050em}{1.06em}$ **VOID III** · 6.49 MiB<br>
-> $\color{#367CCB}\rule{14.242em}{1.06em}$ **GUST** · 4.01 MiB<br>
+> $\rlap{\color{#8054D0}\rule{23.050em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 6.49 MiB<br>
+> $\rlap{\color{#367CCB}\rule{14.242em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 4.01 MiB<br>
 > **With five tabs loaded**<br>
-> $\color{#8054D0}\rule{28.306em}{1.06em}$ **VOID III** · 7.97 MiB<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 9.01 MiB
+> $\rlap{\color{#8054D0}\rule{28.306em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 7.97 MiB<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 9.01 MiB
 
 ### Page processing time
 
 > **Simple page**<br>
-> $\color{#8054D0}\rule{4.652em}{1.06em}$ **VOID III** · 41 ms<br>
-> $\color{#367CCB}\rule{28.709em}{1.06em}$ **GUST** · 253 ms<br>
+> $\rlap{\color{#8054D0}\rule{4.652em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 41 ms<br>
+> $\rlap{\color{#367CCB}\rule{28.709em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 253 ms<br>
 > **Scripts**<br>
-> $\color{#8054D0}\rule{3.745em}{1.06em}$ **VOID III** · 33 ms<br>
-> $\color{#367CCB}\rule{32.000em}{1.06em}$ **GUST** · 282 ms<br>
+> $\rlap{\color{#8054D0}\rule{3.745em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 33 ms<br>
+> $\rlap{\color{#367CCB}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 282 ms<br>
 > **Extra data**<br>
-> $\color{#8054D0}\rule{4.539em}{1.06em}$ **VOID III** · 40 ms<br>
-> $\color{#367CCB}\rule{31.546em}{1.06em}$ **GUST** · 278 ms
+> $\rlap{\color{#8054D0}\rule{4.539em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 40 ms<br>
+> $\rlap{\color{#367CCB}\rule{31.546em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 278 ms
 
 ### Standalone download size
 
 > **HTML file**<br>
-> $\color{#8054D0}\rule{32.000em}{1.06em}$ **VOID III** · 9.82 MB<br>
-> $\color{#367CCB}\rule{12.448em}{1.06em}$ **GUST** · 3.82 MB
+> $\rlap{\color{#8054D0}\rule{32.000em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **VOID III** · 9.82 MB<br>
+> $\rlap{\color{#367CCB}\rule{12.448em}{1.06em}}\phantom{\rule{32em}{1.06em}}$ **GUST** · 3.82 MB
 
 <div align="center">
 
