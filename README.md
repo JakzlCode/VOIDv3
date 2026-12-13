@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://voidv3.pages.dev/download.html">Download</a></strong> ·
+  <strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download</a></strong> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#comparison">Comparison</a>
 </p>
@@ -35,7 +35,7 @@ VOID III is a browser-style web proxy you can open from a single HTML file. Ente
 
 <h2 align="center">Getting started</h2>
 
-1. [Download VOID III.html](https://voidv3.pages.dev/download.html).
+1. [Download VOID-III.html](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html).
 2. Open the file in your web browser. Enter a web address or search in the address bar to begin.
 3. Open **Settings → Advanced → Proxy / Wisp Servers** to check the connection. Use the status pill beside Browser Metrics to open Request Activity.
 
