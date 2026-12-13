@@ -393,10 +393,10 @@ The built-in connection check timing is available for VOID III only.
 <h2 align="center">Roadmap</h2>
 
 <p align="center">
-  <img src=".github/media/rust-roadmap.svg" alt="Coming in v1.5 · Powered by Rust">
+  <img src=".github/media/rust-roadmap.svg" alt="Coming in v1.6 · Powered by Rust">
 </p>
 
-**sw42** is developing the Rust backend for VOID III. The v1.5 goals are to process page requests faster, use less memory and stay responsive on lower-end devices while keeping the single-file download and customization options.
+**sw42** is developing the Rust backend for VOID III. The v1.6 goals are to process page requests faster, use less memory and stay responsive on lower-end devices while keeping the single-file download and customization options.
 
 The current build uses JavaScript and libcurl/WebAssembly for networking.
 
@@ -434,7 +434,7 @@ For hosted development, run `npm run licenses` and `npm start`, then open `http:
 <h2 align="center">Credits and license</h2>
 
 - **JAKZL** created VOID III and is its main developer.
-- **sw42** (SupremeWaffle42) is developing the Rust backend for v1.5.
+- **sw42** (SupremeWaffle42) is developing the Rust backend for v1.6.
 - **Nautilus OS and GUST** inspired the standalone architecture. [GUST](https://github.com/nautilus-os/GUST)
 - **Mercury Workshop** provides Wisp and upstream components used by the hosted Scramjet and Epoxy edition. **ading2210** provides libcurl.js, and the Acorn contributors provide the JavaScript parser. [Component notices](licenses/dependencies.md) · [Standalone notices](licenses/standalone/NOTICE.txt)
 - **cbolson** created the scrollbar reference. The standalone notices credit the Chromium overscroll work. [CodePen](https://codepen.io/cbolson/pen/vELrOPz) · [Scrollbar license](licenses/standalone/cbolson-scrollbar-LICENSE.txt)
