@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/media/black-crest.svg" width="148" height="122" alt="Black VOID III crest">
+  <img src=".github/media/black-crest.svg" width="148" height="122" alt="Black logo crest">
 </p>
 <h1 align="center">VOID III</h1>
 <p align="center"><strong>A complete proxy browser. One HTML file.</strong></p>
@@ -22,12 +22,13 @@
 <p align="center">
   <strong>Official websites</strong>:
   <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> ·
-  <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a>
+  <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a> ·
+  <a href="https://JakzlCode.github.io/VOIDv3/website/">Github Pages</a>
 </p>
 
 <h2 align="center">What is VOID III?</h2>
 
-VOID III is a browser-style web proxy you can open from a single HTML file. Enter a web address or search, keep sites organized in tabs, save bookmarks, and customize how the workspace looks and feels.
+VOID III is a browser-in-browser (BiB) web proxy that you can open from a single HTML file. Enter a web address or search, save bookmarks, and customize how the BiB looks and feels. (Along with many more settings)
 
 <p align="center">
   <img src=".github/media/screens/home.svg" alt="VOID III home in the Void theme with its address bar, search field and vertical tabs">
@@ -35,18 +36,18 @@ VOID III is a browser-style web proxy you can open from a single HTML file. Ente
 
 <h2 align="center">Getting started</h2>
 
-1. [Download VOID-III.html](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html).
-2. Open the file in your web browser. Enter a web address or search in the address bar to begin.
+1. [Download VOID-III.html](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html). Make sure to save it somewhere you will remember in your files. (And bookmark it too?)
+2. Open the file in your web browser. Enter an address or search in the address bar to begin.
 3. Open **Settings → Advanced → Proxy / Wisp Servers** to check the connection. Use the status pill beside Browser Metrics to open Request Activity.
 
-If everything stalls, check for a connected relay in Advanced and try the automatic relay option. If one site fails, try a simple HTTPS page to confirm the connection. Some sites require browser capabilities that a proxied page cannot use. Browser or network policy can restrict WebSockets, local-file access and persistent storage.
+If everything stalls, check for a connected relay in Advanced and try the automatic relay option. If one site fails, try a simple HTTPS page to confirm the connection (example.com is a good choice for testing). Some sites require browser capabilities that a proxied page cannot use. Browser or network policy can restrict WebSockets, local-file access and persistent storage. If the status pill shows "Disconnected" or "Connecting..." for long periods of time, then all the available wisp relay servers are currently down. If this happens, please be patient as we are working on a new relay system and will add custom wisp relay servers to the proxy soon.
 
 <h2 align="center">How it works</h2>
 
-1. Open the downloaded HTML file from your device. It contains both the VOID III interface and its networking engine.
+1. Open the downloaded HTML file from your device.
 2. Enter a web address. A Wisp relay fetches the requested page and sends it back to VOID III to display in your tab.
 
-A school can block a hosted proxy by blocking its domain. Once you've downloaded VOID III, the interface opens from your files and has no hosted proxy domain to block. Opening the file and loading websites are separate. A managed device can restrict local HTML files, and a school network can restrict connections to the relays that browsing depends on.
+<b>Why it's unblockable: </b>A school can block a normal proxy by blocking its domain, or web address. However, once you've downloaded VOID III, the proxy opens from your files and has no hosted domain to block. Opening the file and loading websites are separate. A managed device can restrict local HTML files, and a school network can restrict connections to the relays that browsing depends on.
 
 [Learn more about the architecture](docs/standalone.md)
 
@@ -386,7 +387,9 @@ The built-in connection check timing is available for VOID III only.
 
 ¹ Scramjet and Ultraviolet are proxy engines. These tools usually run on hosted sites. The features you see depend on the site you use. [Scramjet](https://github.com/MercuryWorkshop/scramjet) · [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet)
 
-² GUST exposes appearance controls, including font size and skins. ³ GUST lets you adjust how much loads at once and stops pending loads when you switch tabs. Availability reflects the pinned standalone build and upstream documentation. [GUST](https://github.com/nautilus-os/GUST)
+² GUST exposes appearance controls, including font size and skins.
+
+³ GUST lets you adjust how much loads at once and stops pending loads when you switch tabs. Availability reflects the pinned standalone build and upstream documentation. [GUST](https://github.com/nautilus-os/GUST)
 
 </details>
 
