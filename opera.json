@@ -1,0 +1,226 @@
+{
+  "browser": "159.0.8154.59",
+  "runs": [
+    {
+      "mode": "bare",
+      "rows": [
+        {
+          "queue": 542.8541666668737,
+          "headers": 222.61666666571466,
+          "maximum": 12,
+          "effective": 12,
+          "peak": 12,
+          "errors": 0,
+          "rps": 52,
+          "mean": 223,
+          "fg": 593,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 6,
+            "wisp": 0,
+            "bare": 72,
+            "overlap": false,
+            "w": 0,
+            "b": 0
+          }
+        },
+        {
+          "queue": 226.24305555617644,
+          "headers": 461.8555555569215,
+          "maximum": 32,
+          "effective": 32,
+          "peak": 32,
+          "errors": 0,
+          "rps": 56,
+          "mean": 462,
+          "fg": 633,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 6,
+            "wisp": 0,
+            "bare": 72,
+            "overlap": false,
+            "w": 0,
+            "b": 0
+          }
+        }
+      ],
+      "start": [
+        242.20000000298023,
+        15200000
+      ],
+      "ready": [
+        231.20000000298023,
+        955.7000000029802,
+        15200000
+      ],
+      "idleMs": 0.5900000000000072,
+      "peak": 11184168,
+      "page": 281,
+      "interop": [
+        "[\"POST\",\"header\",null,\"body\"]",
+        "yes",
+        true,
+        "[\"GET\",null,\"fixture=yes\",\"\"]",
+        206,
+        [
+          0,
+          255
+        ],
+        4,
+        "AbortError",
+        "partend"
+      ],
+      "stream": {
+        "queuedMs": 0.10000000894069672,
+        "headersMs": 5.0999999940395355,
+        "bodyMs": 402.20000000298023,
+        "totalMs": 407.29999999701977,
+        "retries": 0,
+        "first": 7.5
+      }
+    },
+    {
+      "mode": "wisp",
+      "rows": [
+        {
+          "queue": 273.8416666665839,
+          "headers": 107.01666666712198,
+          "maximum": 12,
+          "effective": 12,
+          "peak": 12,
+          "errors": 0,
+          "rps": 105,
+          "mean": 111,
+          "fg": 329,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 12,
+            "wisp": 72,
+            "bare": 0,
+            "overlap": false,
+            "w": 0,
+            "b": 0
+          }
+        },
+        {
+          "queue": 76.54583333163626,
+          "headers": 113.85138888532917,
+          "maximum": 32,
+          "effective": 32,
+          "peak": 32,
+          "errors": 0,
+          "rps": 201,
+          "mean": 131,
+          "fg": 223,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 32,
+            "wisp": 72,
+            "bare": 0,
+            "overlap": false,
+            "w": 0,
+            "b": 0
+          }
+        }
+      ],
+      "start": [
+        267.19999998807907,
+        15200000
+      ],
+      "ready": [
+        474,
+        974.5,
+        15200000
+      ],
+      "idleMs": 0.6359999999999699,
+      "peak": 9468920
+    },
+    {
+      "mode": "hybrid",
+      "rows": [
+        {
+          "queue": 286.74583333316775,
+          "headers": 110.51388888950977,
+          "maximum": 12,
+          "effective": 12,
+          "peak": 12,
+          "errors": 0,
+          "rps": 104,
+          "mean": 112,
+          "fg": 343,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 12,
+            "wisp": 36,
+            "bare": 36,
+            "overlap": true,
+            "w": 0,
+            "b": 0
+          }
+        },
+        {
+          "queue": 77.8305555553072,
+          "headers": 115.09166666472123,
+          "maximum": 32,
+          "effective": 32,
+          "peak": 32,
+          "errors": 0,
+          "rps": 206,
+          "mean": 131,
+          "fg": 228,
+          "remaining": [
+            0,
+            0,
+            0
+          ],
+          "server": {
+            "active": 0,
+            "peak": 32,
+            "wisp": 55,
+            "bare": 17,
+            "overlap": true,
+            "w": 0,
+            "b": 0
+          }
+        }
+      ],
+      "start": [
+        285.59999999403954,
+        15200000
+      ],
+      "ready": [
+        252.20000000298023,
+        990.7999999970198,
+        15200000
+      ],
+      "idleMs": 0.4149999999999987,
+      "peak": 10743216
+    }
+  ]
+}

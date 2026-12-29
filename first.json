@@ -1,0 +1,149 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "runs": [
+    {
+      "app": "new",
+      "load": 210.20000000298023,
+      "visible": true,
+      "nodes": 211,
+      "handler": 16.899999991059303,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 130.40000000596046,
+      "visible": true,
+      "nodes": 213,
+      "handler": 14.099999994039536,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 163.79999999701977,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 43.599999994039536,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 124.79999999701977,
+      "visible": true,
+      "nodes": 213,
+      "handler": 18.899999991059303,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 138.70000000298023,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 11.099999994039536,
+      "settings": true
+    },
+    {
+      "app": "new",
+      "load": 135.20000000298023,
+      "visible": true,
+      "nodes": 211,
+      "handler": 17.400000005960464,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 137,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 11.299999997019768,
+      "settings": true
+    },
+    {
+      "app": "new",
+      "load": 116.79999999701977,
+      "visible": true,
+      "nodes": 211,
+      "handler": 7.799999997019768,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 124.8999999910593,
+      "visible": true,
+      "nodes": 213,
+      "handler": 8.299999997019768,
+      "settings": true
+    },
+    {
+      "app": "new",
+      "load": 115.29999999701977,
+      "visible": true,
+      "nodes": 211,
+      "handler": 13.299999997019768,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 139.1000000089407,
+      "visible": true,
+      "nodes": 213,
+      "handler": 7.300000011920929,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 132.5,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 10.200000002980232,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 121.1000000089407,
+      "visible": true,
+      "nodes": 213,
+      "handler": 21.200000002980232,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 137.20000000298023,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 10.799999997019768,
+      "settings": true
+    },
+    {
+      "app": "new",
+      "load": 120.29999999701977,
+      "visible": true,
+      "nodes": 211,
+      "handler": 22.099999994039536,
+      "settings": true
+    },
+    {
+      "app": "gust",
+      "load": 123.79999999701977,
+      "visible": true,
+      "nodes": 2523,
+      "handler": 23,
+      "settings": true
+    },
+    {
+      "app": "new",
+      "load": 132.70000000298023,
+      "visible": true,
+      "nodes": 211,
+      "handler": 18.099999994039536,
+      "settings": true
+    },
+    {
+      "app": "old",
+      "load": 128.20000000298023,
+      "visible": true,
+      "nodes": 213,
+      "handler": 11,
+      "settings": true
+    }
+  ]
+}

@@ -1,12 +1,12 @@
-<p align="center"><img src="assets/black-crest.svg" width="134" alt="Black VOID III crest"></p>
+<p align="center"><img src=".github/media/black-crest.svg" width="134" alt="Black VOID III crest"></p>
 <h1 align="center">VOID III</h1>
 <p align="center"><strong>A complete web proxy in just one HTML file.</strong></p>
-<p align="center">Open it in your browser, keep your bookmarks, and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
-<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
+<p align="center">Open it in your browser, keep your bookmarks and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
+<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon · <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
 
 <a id="upgrade"></a>
 <h2 align="center">From v1.4.10 to v1.5</h2>
-<p align="center"><img src="assets/size.svg" width="920" alt="36% smaller. Rounded from 35.96%. The file shrank from 9.82 MB to 6.29 MB."></p>
+<p align="center"><img src=".github/media/size.svg" width="920" alt="36% smaller. Rounded from 35.96%. The file shrank from 9.82 MB to 6.29 MB."></p>
 
 **Target release date: January 1, 2027 (subject to change).**
 
@@ -14,11 +14,11 @@ RC.5 stands for Release Candidate 5. It’s the fifth build being considered for
 
 Compressing the networking code and sharing embedded assets saves 3,532,433 bytes. You still get the browser and its networking engine in one file.
 
-<p align="center"><img src="assets/highlights.svg" width="920" alt="825 passing regression tests, first content 8 ms earlier than v1.4.10 and 864 successful controlled requests."></p>
+<p align="center"><img src=".github/media/highlights.svg" width="920" alt="825 passing regression tests, first content 8 ms earlier than v1.4.10 and 864 successful controlled requests."></p>
 
 The first content appeared **9.30% sooner** in the median run. From launch to a second tab, RC.5 took **11.21% less time**. Both versions finished loading the local document in about 127 ms.
 
-<p align="center"><img src="assets/evolution.svg" width="920" alt="First content fell from 86 to 78 ms. Launch to a second tab fell from 150.35 to 133.5 ms."></p>
+<p align="center"><img src=".github/media/evolution.svg" width="920" alt="First content fell from 86 to 78 ms. Launch to a second tab fell from 150.35 to 133.5 ms."></p>
 
 Each timing is the median of six local trials. The 864 successful requests came from separate RC.5 tests in Chromium and Opera GX. [See the measurements and limits](report.md)
 
@@ -39,10 +39,10 @@ SHA-256 is a cryptographic hashing algorithm that produces a unique-looking 64-c
 
 ### Why is my page not loading?
 
-- Wait until the VOID III status pill (bottom left corner) says it’s ready or connected. Wisp may still be connecting.
-- Check your internet connection by opening a page in your regular browser. VOID III requires internet to work.
+- Wait until VOID III says it’s ready. Wisp may still be connecting.
+- Check your internet connection by opening a page in your regular browser.
 - In Settings → Advanced, test your servers. They may be temporarily offline or unreachable from your network.
-- Bare v3 and Hybrid transport mode need a compatible Bare server for Bare traffic. If you haven’t configured one, choose Wisp Only.
+- Bare v3 and Hybrid need a compatible Bare server for Bare traffic. If you haven’t configured one, choose Wisp Only.
 - Some websites restrict proxy traffic even when your connection works.
 
 Still having trouble? [Report an issue](https://github.com/JakzlCode/VOIDv3/issues). Bug reports and feedback help us improve VOID III, and we appreciate every contribution.
@@ -51,9 +51,9 @@ Still having trouble? [Report an issue](https://github.com/JakzlCode/VOIDv3/issu
 
 ### Manage connections in one place
 
-Import server lists, review duplicates, and test connections in Advanced. VOID tracks relay health, retries failed connections and prioritizes the tab you’re using. Quick Access lets you pin favorite controls across settings sections.
+Import server lists, review duplicates and test connections in Advanced. VOID tracks relay health, retries failed connections and prioritizes the tab you’re using. Quick Access lets you pin favorite controls across settings sections.
 
-<p align="center"><a href="assets/advanced.png"><img src="assets/advanced-detail.svg" width="920" alt="Advanced settings showing the default Wisp Only mode and connection status"></a></p>
+<p align="center"><a href=".github/media/advanced.png"><img src=".github/media/advanced-detail.svg" width="920" alt="Advanced settings showing the default Wisp Only mode and connection status"></a></p>
 
 **Wisp Only** remains the default. Experimental Bare v3 and Hybrid require a compatible, authorized Bare server for Bare traffic. No public Bare servers are included. Hybrid used both routes in local tests. Independent external Bare compatibility remains unverified.
 
@@ -63,9 +63,9 @@ The old Logs popup becomes a resizable sidebar. Keep the page in view while you 
 
 ### Review an update before installing
 
-Stable builds can notify you when an update is available, verify its signature, and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
+Stable builds can notify you when an update is available, verify its signature and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
 
-<p align="center"><a href="assets/update.png"><img src="assets/update-detail.svg" width="668" alt="Test update dialog showing backup, download and replacement choices"></a></p>
+<p align="center"><a href=".github/media/update.png"><img src=".github/media/update-detail.svg" width="668" alt="Test update dialog showing backup, download and replacement choices"></a></p>
 <p align="center"><em>Isolated updater test. The v1.5.2 notification is simulated. Production checks are disabled in RC.5.</em></p>
 
 **Upgrading from v1.4.10?** Back up your preferences before upgrading. Your browser may keep separate settings for a file saved in a different location.
@@ -74,7 +74,7 @@ Stable builds can notify you when an update is available, verify its signature, 
 
 The candidate supports more JavaScript navigation patterns and streamed responses. Cancelling a stream releases queued work. Choose horizontal or vertical tabs, import fonts and customize shortcuts. Optional Christmas Mode adds snowfall that respects Reduce Motion.
 
-<p align="center"><a href="assets/appearance.png"><img src="assets/appearance-detail.svg" width="920" alt="Choose the Void, Midnight or Paper theme and a logo"></a></p>
+<p align="center"><a href=".github/media/appearance.png"><img src=".github/media/appearance-detail.svg" width="920" alt="Choose the Void, Midnight or Paper theme and a logo"></a></p>
 
 <details>
 <summary>Full feature list</summary>
@@ -163,25 +163,25 @@ Nautilus OS’s GUST inspired VOID III’s single-file design. GUST offers a sma
 
 **GUST v4.0** ([5e4619750ddb06948216c98d269bc01a78fa9518](https://github.com/nautilus-os/GUST/commit/5e4619750ddb06948216c98d269bc01a78fa9518), December 22, 2026)
 
-<p align="center"><img src="assets/distribution.svg" width="920" alt="HTML size in bytes. RC.5 6,290,597, v1.4.10 9,823,030, GUST 4,996,226."></p>
+<p align="center"><img src=".github/media/distribution.svg" width="920" alt="HTML size in bytes. RC.5 6,290,597, v1.4.10 9,823,030, GUST 4,996,226."></p>
 
 ### Starting the app
 
 GUST showed content first at **66 ms**. RC.5 reached a second tab first in the median run. Launch to second tab includes loading the app and verifying that the new tab appeared. The trials overlap, so small differences may vary from run to run.
 
-<p align="center"><img src="assets/launch.svg" width="920" alt="First content, local document load and time from launch to a second tab in all three builds"></p>
+<p align="center"><img src=".github/media/launch.svg" width="920" alt="First content, local document load and time from launch to a second tab in all three builds"></p>
 
 ### Opening a tab or Settings
 
 Each test started on Home with one tab open. RC.5 created a blank tab in **8.5 ms**, compared with **15 ms** for GUST. The previous VOID III release was quickest in both tests.
 
-<p align="center"><img src="assets/home-actions.svg" width="920" alt="Median time from Home to a blank tab or the Settings panel"></p>
+<p align="center"><img src=".github/media/home-actions.svg" width="920" alt="Median time from Home to a blank tab or the Settings panel"></p>
 
 **Test limits.** These measurements cover the local interface. We couldn’t verify comparable website loading, relay performance, isolated memory use or CPU-throttled results across all three builds.
 
 ### Features at a glance
 
-<p align="center"><img src="assets/feature-grid.svg" width="920" alt="Updates, transport modes, scheduling, customization, diagnostics, browser tools and file formats across all three builds"></p>
+<p align="center"><img src=".github/media/feature-grid.svg" width="920" alt="Updates, transport modes, scheduling, customization, diagnostics, browser tools and file formats across all three builds"></p>
 
 RC.5 uses Wisp by default. Bare traffic requires a configured server. Automatic update checks apply to stable v1.5 builds. GUST’s transport options describe the controls in the tested file. External service availability varies.
 
@@ -190,7 +190,7 @@ RC.5 uses Wisp by default. Bare traffic requires a configured server. Automatic 
 
 Each bar represents one batch of 72 requests. Hybrid used both routes. No other build ran this fixture, so these results cannot establish a speed advantage over another app.
 
-<p align="center"><img src="assets/throughput.svg" width="920" alt="Requests per second for Wisp, Bare and Hybrid with two concurrency limits in two browsers"></p>
+<p align="center"><img src=".github/media/throughput.svg" width="920" alt="Requests per second for Wisp, Bare and Hybrid with two concurrency limits in two browsers"></p>
 </details>
 
 [Complete benchmark report and raw results](report.md) · [Historical comparisons](docs/gust-benchmark.md)
@@ -204,9 +204,9 @@ Your browser runs the interface and networking code from the HTML file. A relay 
 YouTube may require verification. Some commercial sites, protected media and WebRTC features work only partially. Relay availability varies. Bare operators can read content and credentials. Use only servers you trust and are authorized to use. [Compatibility, privacy and update limits](compatibility.md)
 
 <h2 align="center">Roadmap</h2>
-<p align="center"><img src="assets/rust-roadmap.svg" width="602" alt="Coming in v1.6 - Powered by Rust"></p>
+<p align="center"><img src=".github/media/rust-roadmap.svg" width="602" alt="Coming in v1.6 - Powered by Rust"></p>
 
-<p align="center"><img src="assets/roadmap.svg" width="820" alt="Planned releases. v1.5: Hybrid transport, automatic updates, compatibility and performance. v1.5.1: more portable formats. v1.5.2: open local HTML files. v1.6: Rust backend."></p>
+<p align="center"><img src=".github/media/roadmap.svg" width="820" alt="Planned releases. v1.5: Hybrid transport, automatic updates, compatibility and performance. v1.5.1: more portable formats. v1.5.2: open local HTML files. v1.6: Rust backend."></p>
 
 <h2 align="center">Credits and license</h2>
 
