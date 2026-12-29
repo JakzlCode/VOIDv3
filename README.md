@@ -1,120 +1,83 @@
-<p align="center">
-  <img src=".github/media/black-crest.svg" width="148" height="122" alt="Black logo crest">
-</p>
+<p align="center"><img src="assets/black-crest.svg" width="134" alt="Black VOID III crest"></p>
 <h1 align="center">VOID III</h1>
-<p align="center"><strong>A complete proxy browser. One HTML file.</strong></p>
+<p align="center"><strong>A complete web proxy in just one HTML file.</strong></p>
+<p align="center">Open it in your browser, keep your bookmarks, and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
+<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
 
-<p align="center">
-  <img src=".github/media/build.svg" alt="Build version and download metadata">
-  <img src=".github/media/standalone.svg" alt="Standalone HTML">
-  <img src=".github/media/webassembly.svg" alt="WebAssembly">
-  <img src=".github/media/wisp.svg" alt="Wisp">
-  <img src=".github/media/development.svg" alt="Active development">
-  <a href="LICENSE"><img src=".github/media/license.svg" alt="AGPL-3.0-only"></a>
-</p>
+<a id="upgrade"></a>
+<h2 align="center">From v1.4.10 to v1.5</h2>
+<p align="center"><img src="assets/size.svg" width="920" alt="36% smaller. Rounded from 35.96%. The file shrank from 9.82 MB to 6.29 MB."></p>
 
-<p align="center">
-  <strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download</a></strong> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#comparison">Comparison</a>
-</p>
+**Target release date: January 1, 2027 (subject to change).**
 
-<p align="center">
-  <strong>Official websites</strong>:
-  <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> ·
-  <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a> ·
-  <a href="https://JakzlCode.github.io/VOIDv3/website/">Github Pages</a>
-</p>
+RC.5 stands for Release Candidate 5. It’s the fifth build being considered for release as v1.5.0. The official release will drop the RC.5 suffix.
 
-<h2 align="center">What is VOID III?</h2>
+Compressing the networking code and sharing embedded assets saves 3,532,433 bytes. You still get the browser and its networking engine in one file.
 
-VOID III is a browser-in-browser (BiB) web proxy that you can open from a single HTML file. Enter a web address or search, save bookmarks, and customize how the BiB looks and feels. (Along with many more settings)
+<p align="center"><img src="assets/highlights.svg" width="920" alt="825 passing regression tests, first content 8 ms earlier than v1.4.10 and 864 successful controlled requests."></p>
 
-<p align="center">
-  <img src=".github/media/screens/home.svg" alt="VOID III home in the Void theme with its address bar, search field and vertical tabs">
-</p>
+The first content appeared **9.30% sooner** in the median run. From launch to a second tab, RC.5 took **11.21% less time**. Both versions finished loading the local document in about 127 ms.
+
+<p align="center"><img src="assets/evolution.svg" width="920" alt="First content fell from 86 to 78 ms. Launch to a second tab fell from 150.35 to 133.5 ms."></p>
+
+Each timing is the median of six local trials. The 864 successful requests came from separate RC.5 tests in Chromium and Opera GX. [See the measurements and limits](report.md)
 
 <h2 align="center">Getting started</h2>
 
-1. [Download VOID-III.html](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html). Make sure to save it somewhere you will remember in your files. (And bookmark it too?)
-2. Open the file in your web browser. Enter an address or search in the address bar to begin.
-3. Open **Settings → Advanced → Proxy / Wisp Servers** to check the connection. Use the status pill beside Browser Metrics to open Request Activity.
+1. [Download the HTML file](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html) and open it in your browser.
+2. Once connected, type an address or search term. Browsing requires an internet connection and a working relay.
 
-If everything stalls, check for a connected relay in Advanced and try the automatic relay option. If one site fails, try a simple HTTPS page to confirm the connection (example.com is a good choice for testing). Some sites require browser capabilities that a proxied page cannot use. Browser or network policy can restrict WebSockets, local-file access and persistent storage. If the status pill shows "Disconnected" or "Connecting..." for long periods of time, then all the available wisp relay servers are currently down. If this happens, please be patient as we are working on a new relay system and will add custom wisp relay servers to the proxy soon.
-
-<h2 align="center">How it works</h2>
-
-1. Open the downloaded HTML file from your device.
-2. Enter a web address. A Wisp relay fetches the requested page and sends it back to VOID III to display in your tab.
-
-<b>Why it's unblockable: </b>A school can block a normal proxy by blocking its domain, or web address. However, once you've downloaded VOID III, the proxy opens from your files and has no hosted domain to block. Opening the file and loading websites are separate. A managed device can restrict local HTML files, and a school network can restrict connections to the relays that browsing depends on.
-
-[Learn more about the architecture](docs/standalone.md)
-
-<h2 align="center">Features</h2>
-
-**Appearance.** Pick Void, Midnight or Paper, then choose the logo and accent color. Adjust the size and spacing of the interface, control animation and popup blur, and tune how scrolling feels.
+**SHA-256 for the v1.4.10 download**  
+<code>9ca47b8b67c2c9cb314490d401cf0aa017874e4240cb9d52e486649fce2ed640</code>
 
 <details>
-<summary>Appearance screenshots</summary>
+<summary>What is SHA-256?</summary>
 
-<p align="center">
-  <a href=".github/media/screens/midnight.png"><img src=".github/media/screens/midnight.svg" width="720" alt="Midnight theme in Appearance settings"></a>
-</p>
-
-<p align="center">
-  <a href=".github/media/screens/paper.png"><img src=".github/media/screens/paper.svg" width="720" alt="Paper theme in Appearance settings"></a>
-</p>
+SHA-256 is a cryptographic hashing algorithm that produces a unique-looking 64-character fingerprint for a file. Compare the SHA-256 of your downloaded VOID III file with the published checksum for the same version. Always use a trusted official source for the checksum. A different checksum means the file contents are different.
 
 </details>
 
-**Fonts and tabs.** Set separate fonts for the interface and address bar, browse Google Fonts, or import your own. Arrange your internal tabs horizontally or vertically, restore closed tabs, control audio, and open a website fullscreen. You can also edit the title and favicon shown on the host browser tab.
+### Why is my page not loading?
+
+- Wait until the VOID III status pill (bottom left corner) says it’s ready or connected. Wisp may still be connecting.
+- Check your internet connection by opening a page in your regular browser. VOID III requires internet to work.
+- In Settings → Advanced, test your servers. They may be temporarily offline or unreachable from your network.
+- Bare v3 and Hybrid transport mode need a compatible Bare server for Bare traffic. If you haven’t configured one, choose Wisp Only.
+- Some websites restrict proxy traffic even when your connection works.
+
+Still having trouble? [Report an issue](https://github.com/JakzlCode/VOIDv3/issues). Bug reports and feedback help us improve VOID III, and we appreciate every contribution.
+
+<h2 align="center">What’s new in v1.5</h2>
+
+### Manage connections in one place
+
+Import server lists, review duplicates, and test connections in Advanced. VOID tracks relay health, retries failed connections and prioritizes the tab you’re using. Quick Access lets you pin favorite controls across settings sections.
+
+<p align="center"><a href="assets/advanced.png"><img src="assets/advanced-detail.svg" width="920" alt="Advanced settings showing the default Wisp Only mode and connection status"></a></p>
+
+**Wisp Only** remains the default. Experimental Bare v3 and Hybrid require a compatible, authorized Bare server for Bare traffic. No public Bare servers are included. Hybrid used both routes in local tests. Independent external Bare compatibility remains unverified.
+
+### Find out why a page is slow
+
+The old Logs popup becomes a resizable sidebar. Keep the page in view while you search by severity or connection type. Request Activity separates time spent waiting in line from time spent fetching the response. Developer Mode adds a redacted error summary you can copy.
+
+### Review an update before installing
+
+Stable builds can notify you when an update is available, verify its signature, and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
+
+<p align="center"><a href="assets/update.png"><img src="assets/update-detail.svg" width="668" alt="Test update dialog showing backup, download and replacement choices"></a></p>
+<p align="center"><em>Isolated updater test. The v1.5.2 notification is simulated. Production checks are disabled in RC.5.</em></p>
+
+**Upgrading from v1.4.10?** Back up your preferences before upgrading. Your browser may keep separate settings for a file saved in a different location.
+
+### Browse and personalize
+
+The candidate supports more JavaScript navigation patterns and streamed responses. Cancelling a stream releases queued work. Choose horizontal or vertical tabs, import fonts and customize shortcuts. Optional Christmas Mode adds snowfall that respects Reduce Motion.
+
+<p align="center"><a href="assets/appearance.png"><img src="assets/appearance-detail.svg" width="920" alt="Choose the Void, Midnight or Paper theme and a logo"></a></p>
 
 <details>
-<summary>Font and tab screenshots</summary>
-
-<p align="center">
-  <a href=".github/media/screens/google-fonts.png"><img src=".github/media/screens/google-fonts.svg" width="720" alt="Google Fonts catalog with inline samples"></a>
-</p>
-
-<p align="center">
-  <a href=".github/media/screens/tab-icons.png"><img src=".github/media/screens/tab-icons.svg" width="720" alt="Tab title and icon controls with a live preview"></a>
-</p>
-
-</details>
-
-**Personal controls.** Save and organize bookmarks, add search engines, edit keyboard shortcuts and right-click menus, and star frequently used settings for Quick Access. Set up a Panic Key action or export a portable profile to move supported preferences and bookmarks between copies of VOID III.
-
-<details>
-<summary>Personal control screenshots</summary>
-
-<p align="center">
-  <a href=".github/media/screens/context-menu.png"><img src=".github/media/screens/context-menu.svg" width="720" alt="Customize Context Menu dialog"></a>
-</p>
-
-<p align="center">
-  <a href=".github/media/screens/quick-settings.png"><img src=".github/media/screens/quick-settings.svg" width="720" alt="Quick Settings toolbar popover"></a>
-</p>
-
-</details>
-
-**Connection tools.** Pick a Wisp server yourself or let VOID III choose one. Test servers in Settings, follow page loads in Request Activity, and use Browser Metrics and Logs to see what happened when a page fails.
-
-<details>
-<summary>Connection tool screenshots</summary>
-
-<p align="center">
-  <a href=".github/media/screens/browser-metrics.png"><img src=".github/media/screens/browser-metrics.svg" width="720" alt="Browser Metrics panel"></a>
-</p>
-
-<p align="center">
-  <a href=".github/media/screens/request-monitor.png"><img src=".github/media/screens/request-monitor.svg" width="720" alt="Request Activity panel"></a>
-</p>
-
-</details>
-
-<details>
-<summary><strong>Full feature list</strong></summary>
+<summary>Full feature list</summary>
 
 #### Browsing and tabs
 
@@ -154,7 +117,7 @@ If everything stalls, check for a connected relay in Advanced and try the automa
 - **Settings navigation.** Browse seven sections, reopen the last section, or search by setting name or related terms and jump to the matching control.
 - **Quick Access.** Star supported settings and reorder them in General settings. Changes stay in sync with the original controls.
 - **Quick Settings.** Change theme, accent, search engine, bookmark visibility, tab layout, interface density, and motion from the toolbar.
-- **Keyboard shortcuts.** Set shortcuts for tab actions, tab positions 1–9, navigation, the address bar, Home, Settings, and Panic Key. Apply the Option or Alt preset, reset bindings, and see warnings for conflicts or browser-reserved keys.
+- **Keyboard shortcuts.** Set shortcuts for tab actions, tab positions 1-9, navigation, the address bar, Home, Settings, and Panic Key. Apply the Option or Alt preset, reset bindings, and see warnings for conflicts or browser-reserved keys.
 - **Custom right-click menus.** Use them in the interface, on supported websites, or turn them off. Edit the layouts for tabs, links, bookmarks, and webpage content with a live preview, drag-and-drop, section dividers, undo, and reset.
 - **Website context actions.** Open or copy links and images, copy selected text, and search selected text with your current engine.
 
@@ -167,7 +130,9 @@ If everything stalls, check for a connected relay in Advanced and try the automa
 - **Portable profiles.** Export and import supported preferences, bookmarks, and tab addresses between copies of VOID III.
 - **Data controls.** Clear navigation history, clear proxied website cookies and storage, or reset browser preferences separately.
 
-#### Wisp and performance
+#### Connections and performance
+
+- **Transport modes.** Wisp Only, experimental Bare v3 and configured Hybrid. Import server lists, manage duplicates and review cooldowns.
 
 - **Wisp selection.** Let VOID III choose an enabled relay, select one manually, or enable automatic fallback for manual mode.
 - **Relay management.** Enable or disable built-in relays, add or remove custom servers, and restore defaults.
@@ -177,6 +142,10 @@ If everything stalls, check for a connected relay in Advanced and try the automa
 - **Request Activity.** See active, queued, completed, and failed requests, recent script responses, and scheduling details.
 - **Browser Metrics.** See session stats, connection timings, request counters, page load and rendering timings, and available storage and memory data. Refresh manually or let the panel update while it’s open.
 - **Logs.** Review, refresh, copy, and clear the current view of recent app, connection, and script diagnostics.
+
+- **Developer Mode.** Inspect transport activity, filter Logs by severity and copy a redacted error summary.
+- **Updates.** Review signed changes, skip with a reminder, export a recovery backup and choose download or supported file replacement.
+- **Christmas Mode.** Optional seasonal snowfall with motion controls.
 
 #### Website support and project information
 
@@ -188,257 +157,62 @@ If everything stalls, check for a connected relay in Advanced and try the automa
 
 </details>
 
-<h2 align="center">Comparison</h2>
+<h2 align="center">VOID III and GUST</h2>
 
-[GUST](https://github.com/nautilus-os/GUST) inspired VOID III’s single-file design. Both can open websites in tabs from a local HTML file. Here’s how long each took to do a few common things in our tests.
+Nautilus OS’s GUST inspired VOID III’s single-file design. GUST offers a smaller download and a built-in Discord client. VOID III focuses on customizing the workspace, managing servers and tracing requests.
 
-### Benchmark highlights
+**GUST v4.0** ([5e4619750ddb06948216c98d269bc01a78fa9518](https://github.com/nautilus-os/GUST/commit/5e4619750ddb06948216c98d269bc01a78fa9518), December 22, 2026)
 
-*Scale 0–10,564.2 ms · Shorter is better*
+<p align="center"><img src="assets/distribution.svg" width="920" alt="HTML size in bytes. RC.5 6,290,597, v1.4.10 9,823,030, GUST 4,996,226."></p>
 
-> **Address bar ready on first launch** · **58.82× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.272013em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 179.6 ms &nbsp; · &nbsp; **GUST:** 10,564.2 ms
->
-> **First connection opens** · **15.27× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.022169em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.408489em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 674.9 ms &nbsp; · &nbsp; **GUST:** 10,305.7 ms
->
-> **One test page finishes loading** · **16.46× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.162360em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{0.772119em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 107.2 ms &nbsp; · &nbsp; **GUST:** 1,764.3 ms
->
-> **Ten tabs load one at a time** · **20.55× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.560232em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.113754em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 369.9 ms &nbsp; · &nbsp; **GUST:** 7,602.1 ms
+### Starting the app
 
-Purple shows VOID III and blue shows GUST. Every chart starts at zero and uses its own measured maximum. Speed ratios divide the reported GUST median by the reported VOID III median.
+GUST showed content first at **66 ms**. RC.5 reached a second tab first in the median run. Launch to second tab includes loading the app and verifying that the new tab appeared. The trials overlap, so small differences may vary from run to run.
 
-These are median times from five trials per app and test. The tests used VOID III v1.4.10 and GUST at commit `acf0c47`, both opened as local files in Chromium. The first connection measures the time from opening the file until it connects to the server that fetches websites. The page and tab results come from controlled tests. Both apps displayed all three real sites when already connected. There were too few timings on the same connection to rank their speed on those sites.
+<p align="center"><img src="assets/launch.svg" width="920" alt="First content, local document load and time from launch to a second tab in all three builds"></p>
 
-GUST had the smaller download and used less memory at startup. Settings opened in about the same time under simulated CPU slowdown. In a test that checked for 14 images and a page’s styling, VOID III passed five out of five times and GUST passed zero out of five times.
+### Opening a tab or Settings
 
-[Full results and test method](docs/gust-benchmark.md) · [Historical VOID III benchmarks](docs/benchmark-summary.md)
+Each test started on Home with one tab open. RC.5 created a blank tab in **8.5 ms**, compared with **15 ms** for GUST. The previous VOID III release was quickest in both tests.
 
-### From file to address bar
+<p align="center"><img src="assets/home-actions.svg" width="920" alt="Median time from Home to a blank tab or the Settings panel"></p>
 
-*Scale 0–10,564.2 ms · Shorter is better*
+**Test limits.** These measurements cover the local interface. We couldn’t verify comparable website loading, relay performance, isolated memory use or CPU-throttled results across all three builds.
 
-> **First launch, app visible** · **3.19× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.127222em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{0.405899em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 84.0 ms &nbsp; · &nbsp; **GUST:** 268.0 ms
->
-> **Repeat launch, app visible** · **1.35× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.121164em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{0.163571em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 80.0 ms &nbsp; · &nbsp; **GUST:** 108.0 ms
->
-> **First launch, address bar ready** · **58.82× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.272013em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 179.6 ms &nbsp; · &nbsp; **GUST:** 10,564.2 ms
->
-> **Repeat launch, address bar ready** · **79.68× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.189773em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.821562em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 125.3 ms &nbsp; · &nbsp; **GUST:** 9,984.2 ms
+### Features at a glance
 
-### Test page loading
+<p align="center"><img src="assets/feature-grid.svg" width="920" alt="Updates, transport modes, scheduling, customization, diagnostics, browser tools and file formats across all three builds"></p>
 
-*Scale 0–1,924.3 ms · Shorter is better*
-
-> **Simple page** · **26.38× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.485579em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.411308em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 58.4 ms &nbsp; · &nbsp; **GUST:** 1,540.8 ms
->
-> **Images and styling**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.416827em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 170.4 ms &nbsp; · &nbsp; **GUST:** No comparable time
->
-> **Scripts** · **22.3× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.717560em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 86.3 ms &nbsp; · &nbsp; **GUST:** 1,924.3 ms
->
-> **Extra data** · **16.46× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.891337em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.369646em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 107.2 ms &nbsp; · &nbsp; **GUST:** 1,764.3 ms
-
-GUST had no comparable completion time for the images-and-styling test.
+RC.5 uses Wisp by default. Bare traffic requires a configured server. Automatic update checks apply to stable v1.5 builds. GUST’s transport options describe the controls in the tested file. External service availability varies.
 
 <details>
-<summary>See more charts and compare features</summary>
+<summary>RC.5 only · concurrent requests in the local test lab</summary>
 
-### Connecting to browse
+Each bar represents one batch of 72 requests. Hybrid used both routes. No other build ran this fixture, so these results cannot establish a speed advantage over another app.
 
-*Scale 0–10,305.7 ms · Shorter is better*
-
-> **First connection** · **15.27× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.047808em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 674.9 ms &nbsp; · &nbsp; **GUST:** 10,305.7 ms
->
-> **Engine starts** · **1.93× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.329604em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{0.635454em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 212.3 ms &nbsp; · &nbsp; **GUST:** 409.3 ms
->
-> **Connection check**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{0.124976em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 1,304.3 ms &nbsp; · &nbsp; **GUST:** No comparable time
-
-The built-in connection check timing is available for VOID III only.
-
-### Loading tabs one at a time
-
-*Scale 0–7,602.1 ms · Shorter is better*
-
-> **1 tab** · **30.8× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.053669em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.653227em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 25.5 ms &nbsp; · &nbsp; **GUST:** 785.5 ms
->
-> **2 tabs** · **26.39× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.124597em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.388355em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 59.2 ms &nbsp; · &nbsp; **GUST:** 1,562.4 ms
->
-> **5 tabs** · **22.95× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.350219em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.436516em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 166.4 ms &nbsp; · &nbsp; **GUST:** 3,818.4 ms
->
-> **10 tabs** · **20.55× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{0.778522em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 369.9 ms &nbsp; · &nbsp; **GUST:** 7,602.1 ms
-
-### Browser memory use
-
-*Scale 0–9.01 MiB · Shorter is better*
-
-> **Address bar ready** · **47.17% more memory**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.124972em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.231299em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 6.49 MiB &nbsp; · &nbsp; **GUST:** 4.41 MiB
->
-> **400 ms later** · **61.85% more memory**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.124972em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.420977em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 6.49 MiB &nbsp; · &nbsp; **GUST:** 4.01 MiB
->
-> **With five tabs loaded** · **11.54% less memory**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.853163em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 7.97 MiB &nbsp; · &nbsp; **GUST:** 9.01 MiB
-
-### Page processing time
-
-*Scale 0–282.4 ms · Shorter is better*
-
-> **Simple page** · **6.22× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{0.405949em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.034278em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 40.7 ms &nbsp; · &nbsp; **GUST:** 253.0 ms
->
-> **Scripts** · **8.61× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.858357em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 32.8 ms &nbsp; · &nbsp; **GUST:** 282.4 ms
->
-> **Extra data** · **6.93× faster**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{0.371955em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.545042em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 40.1 ms &nbsp; · &nbsp; **GUST:** 277.9 ms
-
-### Standalone download size
-
-*Scale 0–9,816,702 bytes · Shorter is better*
-
-> **HTML file** · **156.7% larger**<br>
-> $`\begin{array}{l} {\color{#8054D0}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.800000em}{1.06em}} \end{array}`$<br>
-> $`\begin{array}{l} {\color{#367CCB}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{1.9em}{1.06em}\rule{0.533011em}{1.06em}} \end{array}`$<br>
-> **VOID III:** 9,816,702 bytes &nbsp; · &nbsp; **GUST:** 3,824,226 bytes
-
-<div align="center">
-
-| Feature | VOID III | GUST | Hosted Scramjet | Hosted Ultraviolet |
-| --- | --- | --- | --- | --- |
-| Open a standalone HTML locally | Built in | Built in | Hosted setup¹ | Hosted setup¹ |
-| Tabs, bookmarks and tab audio | Built in | Built in | Depends¹ | Depends¹ |
-| Custom search and editable shortcuts | Built in | Built in | Depends¹ | Depends¹ |
-| Theme presets and custom accents | Built in | Partial² | Depends¹ | Depends¹ |
-| Horizontal and vertical tab layouts | Built in | Unverified | Depends¹ | Depends¹ |
-| Google Fonts browser and local font imports | Built in | Unverified | Depends¹ | Depends¹ |
-| Context menu editor and starred settings | Built in | Unverified | Depends¹ | Depends¹ |
-| Curved interface and optional site scrollbars | Built in | Unverified | Depends¹ | Depends¹ |
-| Request monitor and browser metrics | Built in | Built in | Depends¹ | Depends¹ |
-| Relay selection and diagnostics | Built in | Built in | Depends¹ | Depends¹ |
-| Loading priority for the active tab | Built in | Partial³ | Depends¹ | Depends¹ |
-
-</div>
-
-¹ Scramjet and Ultraviolet are proxy engines. These tools usually run on hosted sites. The features you see depend on the site you use. [Scramjet](https://github.com/MercuryWorkshop/scramjet) · [Ultraviolet](https://github.com/titaniumnetwork-dev/Ultraviolet)
-
-² GUST exposes appearance controls, including font size and skins.
-
-³ GUST lets you adjust how much loads at once and stops pending loads when you switch tabs. Availability reflects the pinned standalone build and upstream documentation. [GUST](https://github.com/nautilus-os/GUST)
-
+<p align="center"><img src="assets/throughput.svg" width="920" alt="Requests per second for Wisp, Bare and Hybrid with two concurrency limits in two browsers"></p>
 </details>
+
+[Complete benchmark report and raw results](report.md) · [Historical comparisons](docs/gust-benchmark.md)
+
+<h2 align="center">How it works</h2>
+
+Your browser runs the interface and networking code from the HTML file. A relay connects to the requested site. VOID III processes the response and displays it inside a tab. A local copy removes the need to reach a homepage first. Device policies and network restrictions can still affect access.
+
+<h2 align="center">Compatibility and limits</h2>
+
+YouTube may require verification. Some commercial sites, protected media and WebRTC features work only partially. Relay availability varies. Bare operators can read content and credentials. Use only servers you trust and are authorized to use. [Compatibility, privacy and update limits](compatibility.md)
 
 <h2 align="center">Roadmap</h2>
+<p align="center"><img src="assets/rust-roadmap.svg" width="602" alt="Coming in v1.6 - Powered by Rust"></p>
 
-<p align="center">
-  <img src=".github/media/rust-roadmap.svg" alt="Coming in v1.6 · Powered by Rust">
-</p>
-
-**sw42** is developing the Rust backend for VOID III. The v1.6 goals are to process page requests faster, use less memory and stay responsive on lower-end devices while keeping the single-file download and customization options.
-
-The current build uses JavaScript and libcurl/WebAssembly for networking.
-
-<details>
-<summary>Build from source and run tests</summary>
-
-Install Node.js 22.13 or later, npm, tar and xz.
-
-```sh
-npm ci
-npm test
-npx playwright install chromium
-npm run build:candidate -- --latest
-npm run test:version:browser -- --candidate-only latest.html
-```
-
-The candidate build validates the standalone assets and version, mirrors the validated build to `latest.html`, and refreshes the README build badge. Set the version in `package.json` and record the release in `public/changelog-history.js`.
-
-<div align="center">
-
-| Path | Contents |
-| --- | --- |
-| `public/` | Interface, settings and static assets |
-| `standalone/` | Networking, scheduling and rendering for the single-file build |
-| `engine/` and `server/` | Hosted development engine and loopback servers |
-| `scripts/` and `tests/` | Packaging, version checks and test fixtures |
-| `licenses/` and `docs/` | Component notices, upstream source and documentation |
-
-</div>
-
-For hosted development, run `npm run licenses` and `npm start`, then open `http://localhost:3000`. The engine listens on the next port. [Standalone documentation](docs/standalone.md)
-
-</details>
+<p align="center"><img src="assets/roadmap.svg" width="820" alt="Planned releases. v1.5: Hybrid transport, automatic updates, compatibility and performance. v1.5.1: more portable formats. v1.5.2: open local HTML files. v1.6: Rust backend."></p>
 
 <h2 align="center">Credits and license</h2>
 
-- **JAKZL** created VOID III and is its main developer.
-- **sw42** (SupremeWaffle42) is developing the Rust backend for v1.6.
-- **Nautilus OS and GUST** inspired the standalone architecture. [GUST](https://github.com/nautilus-os/GUST)
+- **JAKZL - Creator and main developer** of VOID III.
+- **SupremeWaffle42 (sw42) - Rust backend developer** for the planned v1.6 release.
+- **Nautilus OS - GUST inspiration and attribution.** [GUST](https://github.com/nautilus-os/GUST) inspired the standalone architecture.
 - **Mercury Workshop** provides Wisp and upstream components used by the hosted Scramjet and Epoxy edition. **ading2210** provides libcurl.js, and the Acorn contributors provide the JavaScript parser. [Component notices](licenses/dependencies.md) · [Standalone notices](licenses/standalone/NOTICE.txt)
 - **cbolson** created the scrollbar reference. The standalone notices credit the Chromium overscroll work. [CodePen](https://codepen.io/cbolson/pen/vELrOPz) · [Scrollbar license](licenses/standalone/cbolson-scrollbar-LICENSE.txt)
 - **Type and artwork.** Bundled Fontsource families retain their individual font licenses. SF Pro comes from the device. Search and product marks belong to their respective owners. The Rust logo is reproduced unchanged courtesy of the Rust Foundation under CC BY 4.0. [Font licenses](public/assets/fonts) · [Rust logo policy](https://rustfoundation.org/policy/rust-trademark-policy/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
