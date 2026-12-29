@@ -1,8 +1,8 @@
 <p align="center"><img src=".github/media/black-crest.svg" width="134" alt="Black VOID III crest"></p>
 <h1 align="center">VOID III</h1>
 <p align="center"><strong>A complete web proxy in just one HTML file.</strong></p>
-<p align="center">Open it in your browser, keep your bookmarks and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
-<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon · <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
+<p align="center">Open it in your browser, keep your bookmarks, and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
+<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
 
 <a id="upgrade"></a>
 <h2 align="center">From v1.4.10 to v1.5</h2>
@@ -39,10 +39,10 @@ SHA-256 is a cryptographic hashing algorithm that produces a unique-looking 64-c
 
 ### Why is my page not loading?
 
-- Wait until VOID III says it’s ready. Wisp may still be connecting.
-- Check your internet connection by opening a page in your regular browser.
+- Wait until the VOID III status pill (bottom left corner) says it’s ready or connected. Wisp may still be connecting.
+- Check your internet connection by opening a page in your regular browser. VOID III requires internet to work.
 - In Settings → Advanced, test your servers. They may be temporarily offline or unreachable from your network.
-- Bare v3 and Hybrid need a compatible Bare server for Bare traffic. If you haven’t configured one, choose Wisp Only.
+- Bare v3 and Hybrid transport mode need a compatible Bare server for Bare traffic. If you haven’t configured one, choose Wisp Only.
 - Some websites restrict proxy traffic even when your connection works.
 
 Still having trouble? [Report an issue](https://github.com/JakzlCode/VOIDv3/issues). Bug reports and feedback help us improve VOID III, and we appreciate every contribution.
@@ -51,7 +51,7 @@ Still having trouble? [Report an issue](https://github.com/JakzlCode/VOIDv3/issu
 
 ### Manage connections in one place
 
-Import server lists, review duplicates and test connections in Advanced. VOID tracks relay health, retries failed connections and prioritizes the tab you’re using. Quick Access lets you pin favorite controls across settings sections.
+Import server lists, review duplicates, and test connections in Advanced. VOID tracks relay health, retries failed connections and prioritizes the tab you’re using. Quick Access lets you pin favorite controls across settings sections.
 
 <p align="center"><a href=".github/media/advanced.png"><img src=".github/media/advanced-detail.svg" width="920" alt="Advanced settings showing the default Wisp Only mode and connection status"></a></p>
 
@@ -63,7 +63,7 @@ The old Logs popup becomes a resizable sidebar. Keep the page in view while you 
 
 ### Review an update before installing
 
-Stable builds can notify you when an update is available, verify its signature and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
+Stable builds can notify you when an update is available, verify its signature, and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
 
 <p align="center"><a href=".github/media/update.png"><img src=".github/media/update-detail.svg" width="668" alt="Test update dialog showing backup, download and replacement choices"></a></p>
 <p align="center"><em>Isolated updater test. The v1.5.2 notification is simulated. Production checks are disabled in RC.5.</em></p>
