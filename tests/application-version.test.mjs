@@ -14,7 +14,7 @@ import {copyableRelayDiagnostics} from '../public/relay-diagnostics.js';
 import {changelogHistory,changelogVersionLabel} from '../public/changelog-history.js';
 
 test('application metadata and exports use the package version, independently of settings and history',async()=>{
- assert.equal(VERSION,await readBuildVersion(process.cwd()));
+ assert.equal(VERSION,(await readBuildVersion(process.cwd())).split('-')[0]);
  await auditApplicationVersion(process.cwd());
  const settings=migrateSettings({applicationVersion:'0.0.0',version:999,appearance:{applicationVersion:'0.0.0'}});
  assert(!Object.hasOwn(settings,'applicationVersion'));

@@ -9,11 +9,46 @@
 :root[data-sidebar=rail] .sidebar{padding:16px 8px 12px}
 :root[data-sidebar=rail] .sidebar .identity{justify-content:center;padding:0;gap:0}
 :root[data-sidebar=rail] .sidebar :is(.identity>span,.tab-heading,.tab-text,.new-tab>span:last-child,.sidebar-footer button>span:last-child){display:none}
-:root[data-sidebar=rail] .sidebar .tab-row{position:relative;width:100%;min-height:max(38px,var(--control-height))}
-:root[data-sidebar=rail] .sidebar .tab-select{justify-content:center;padding:0;gap:0;width:100%}
-:root[data-sidebar=rail] .sidebar .tab-close{position:absolute;right:0;top:0;width:16px;height:16px;margin:0;opacity:0;background:var(--sidebar)}
-:root[data-sidebar=rail] .sidebar .tab-row:is(:hover,:focus-within) .tab-close{opacity:1}
-:root[data-sidebar=rail] .sidebar .tab-close svg{width:11px;height:11px}
+:root[data-tabs=vertical] .sidebar .tab-row > .tab-select {
+ padding-inline-start:35px;
+}
+:root[data-tabs=vertical] .sidebar .tab-row > .tab-select > .tab-glyph {
+ position:absolute;
+ left:18px;
+ top:50%;
+ translate:-50% -50%;
+ transition:left var(--panel-time) var(--ease);
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-row {
+ width:100%;
+ min-height:max(38px,var(--control-height));
+ overflow:clip;
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-row > .tab-select {
+ position:absolute;
+ inset:0;
+ width:auto;
+ padding:0;
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-row > .tab-select > .tab-glyph {
+ /* A 60px rail has at most 43px of row space after its padding and border. */
+ left:min(50%,21.5px);
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-close {
+ position:absolute;
+ inset-block-start:4px;
+ inset-inline-end:4px;
+ inline-size:14px;
+ block-size:14px;
+ margin:0;
+ opacity:0;
+ pointer-events:none;
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-row:is(:hover,:focus-within) .tab-close {
+ opacity:1;
+ pointer-events:auto;
+}
+:root[data-tabs=vertical][data-sidebar=rail] .sidebar .tab-close svg{width:11px;height:11px}
 :root[data-sidebar=rail] .sidebar .tab-audio{position:absolute;right:0;bottom:0;width:17px;height:17px;background:var(--sidebar)}
 :root[data-sidebar=rail] .sidebar .tab-audio svg{width:12px;height:12px}
 :root[data-sidebar=rail] .sidebar .new-tab{display:grid;place-items:center;padding:0;width:100%}
@@ -25,9 +60,22 @@
 
 /* The active surface derives its width from the same grid frame as the tab row.
    Animating a measured width again made it lag behind the moving sidebar edge. */
-:root[data-tabs=vertical] .sidebar .tabs:before{width:min(100%,var(--tab-width));transition:transform var(--menu-time) var(--ease),height var(--menu-time) var(--ease),background-color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
+:root[data-tabs=vertical] .sidebar .tabs:before{width:min(100%,var(--tab-width));transition:translate var(--menu-time) var(--ease),scale var(--scale-press-time) var(--ease),height var(--menu-time) var(--ease),background-color var(--theme-time) var(--ease),border-color var(--theme-time) var(--ease)}
 :root[data-tabs=vertical][data-sidebar=rail] .sidebar .tabs:before{width:100%}
-:root[data-sidebar=rail] .sidebar .tab-select{display:grid;place-items:center;flex:1 1 0%;width:0;min-width:0}
+:root[data-sidebar=rail] .sidebar .tab-glyph.home-glyph:not(.loading)>svg{translate:0 .33px}
 :root[data-sidebar=rail] .sidebar .tab-glyph{width:16px;height:16px;display:grid;place-items:center}
 :root[data-sidebar=rail] .sidebar :is(.tab-glyph,.new-tab,.sidebar-footer button)>svg{display:block;width:16px;height:16px;flex:none}
 :root[data-sidebar=rail] .sidebar .sidebar-footer button{display:grid;place-items:center;gap:0}
+#update-reminder:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;color:var(--accent-ink);background:var(--surface);border-radius:var(--radius);padding:8px 4px;font-size:calc(var(--font-size) - 2px);overflow-wrap:anywhere;flex-shrink:0}
+#update-reminder svg{display:block;flex:none;width:13px;height:13px;align-self:center}
+:root[data-sidebar=rail] #update-reminder span{display:none}
+:root[data-tabs=horizontal] #update-reminder:not([hidden]){margin-top:auto}
+:root[data-tabs=horizontal] #update-reminder:not([hidden])+.sidebar-footer{margin-top:12px}
+dialog.update-dialog>div{height:min(378px,calc(100dvh - 92px));display:flex;flex-direction:column}
+.update-dialog .modal-body{flex:1;min-height:0;overflow:auto;overflow-wrap:anywhere}
+.update-dialog progress{width:100%;accent-color:var(--accent)}
+dialog.modal.update-dialog{width:min(40em,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.update-dialog .dialog-actions{flex:none;flex-wrap:wrap;align-items:center;gap:8px}
+.update-dialog .dialog-actions button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:var(--control-height);padding-inline:.85em;flex:none}
+.update-dialog .dialog-actions:has(>:nth-child(4)) button{flex:1 0 auto}
+.update-dialog input{width:100%;color:var(--text);background:var(--surface);padding:10px;border:1px solid var(--border);border-radius:var(--radius)}

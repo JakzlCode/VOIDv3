@@ -79,7 +79,7 @@ export class SiteIcons {
   if(!job){const controller=new AbortController();job={controller,users:new Set()};job.promise=(async()=>{
    let bytes,type;
    if(url.startsWith('data:')){const comma=url.indexOf(','),header=url.slice(0,comma),payload=url.slice(comma+1);type=header.slice(5).split(';')[0];bytes=/;base64$/i.test(header)?Uint8Array.from(atob(payload),c=>c.charCodeAt(0)):new TextEncoder().encode(decodeURIComponent(payload));}
-   else{const result=await this.fetch(url,{source:state.url,signal:AbortSignal.any([controller.signal,AbortSignal.timeout(6000)]),resource:true,tabId:state.page?.id,credentials:'include',priority:4,maxBytes:ICON_LIMIT});if(result.status>=400){const error=new Error('Website icon request failed');error.status=result.status;throw error;}bytes=result.bytes;type=new Headers(result.headers).get('content-type')||'';}
+   else{const result=await this.fetch(url,{siteIcon:true,source:state.url,signal:AbortSignal.any([controller.signal,AbortSignal.timeout(6000)]),resource:true,tabId:state.page?.id,credentials:'include',priority:4,maxBytes:ICON_LIMIT});if(result.status>=400){const error=new Error('Website icon request failed');error.status=result.status;throw error;}bytes=result.bytes;type=new Headers(result.headers).get('content-type')||'';}
    return this.decode(bytes,type);
   })().finally(()=>{if(this.pending.get(key)===job)this.pending.delete(key);});this.pending.set(key,job);}
   const consumer={};job.users.add(consumer);const release=()=>{state.releases.delete(release);job.users.delete(consumer);if(!job.users.size)job.controller.abort();};state.releases.add(release);

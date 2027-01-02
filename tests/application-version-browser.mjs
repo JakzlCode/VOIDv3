@@ -13,7 +13,8 @@ const args=process.argv.slice(2),candidateOnly=args[0]==='--candidate-only';
 if(candidateOnly)args.shift();
 const [current='latest.html',...archives]=args;
 const older=candidateOnly?[]:archives.length?archives:['candidates/stage7-ui-refinements/VOID-III.html','candidates/stage7-settings-ui-reliability/VOID-III.html'];
-const version=await readBuildVersion(resolve(import.meta.dirname,'..'));
+const build=await readBuildVersion(resolve(import.meta.dirname,'..'));
+const version=build.split('-')[0];
 const output=process.env.VOID_VERSION_REPORT||`test-results/v${version}/version-browser.json`;
 const browser=await chromium.launch({executablePath:browserPath(),chromiumSandbox:true});
 const report={browser:browser.version(),version,builds:[],checks:[]};
@@ -32,7 +33,7 @@ try{
  const ready=p=>p.waitForFunction(()=>window.__VOID_APP_INITIALIZED__);
  const about=async(p,expected)=>{
   await section(p,'about');
-  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),expected);
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),expected===version?build:expected);
   assert.equal(await p.locator('[data-version]').innerText(),'v'+expected);
   const versionLabel=p.locator('.about-identity [data-about-version]');
   if(await versionLabel.count())assert.equal(await versionLabel.innerText(),'Version '+expected);
@@ -71,7 +72,7 @@ try{
  const archive=await readFile(await source.path());
  const extracted=source.suggestedFilename().endsWith('.xz')?spawnSync('xz',['-dc'],{input:archive,maxBuffer:64*1024*1024}):null;
  if(extracted)assert.equal(extracted.status,0,String(extracted.stderr));
- validateSourceBuildVersion(extracted?extracted.stdout:gunzipSync(archive),version);
+ validateSourceBuildVersion(extracted?extracted.stdout:gunzipSync(archive),build);
  await section(page,'advanced');
  const diagnostics=page.locator('#proxy-info');
  assert.equal(await diagnostics.locator('div').filter({has:page.getByText('Application version',{exact:true})}).locator('dd').innerText(),version);
@@ -100,7 +101,11 @@ try{
  for(const file of older){
   const expected=await versionFor(file);
   const entries=await verifyBuild(file,expected,false);
-  assert.deepEqual(currentHistory.slice(-entries.length),entries,'Historical labels and content remain intact');
+  const restoreDevelopmentLabel=entry=>{
+   const build=entry.match(/Verified application version (v1\.5\.0-stage[\w.]+)\b/)?.[1];
+   return build?entry.replace(/(Entry \d+ · )v1\.4\.(?:11|12)(?= · )/,'$1'+build):entry;
+  };
+  assert.deepEqual(currentHistory.slice(-entries.length),entries.map(restoreDevelopmentLabel),'Historical entries retain their numbers and content');
   if(file===older[0])olderSettings=await page.evaluate(()=>JSON.parse(localStorage.getItem('void-iii:settings')));
  }
  if(older.length){

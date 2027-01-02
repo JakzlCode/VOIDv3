@@ -16,3 +16,17 @@ test('duplicate WebSocket IDs cannot orphan live native sessions',async t=>{cons
 test('stale generation token cannot access a newly repurposed page object',async t=>{const {proxy:p}=await setup(t);await p.navigate('a',base);const c=p.pages.get('a').context;c.page.documentId='new-generation';await send(p,c,{type:'cookie',value:'stale=no'});assert.equal(p.jar.cookieHeader(base),'');});
 test('website messages cannot invoke relay management, clear host data or access settings',async t=>{const {proxy:p}=await setup(t);await p.navigate('a',base);const c=p.pages.get('a').context,endpoint=p.transport.endpoint;p.jar.write(base,'a','local',{saved:'kept'});for(const type of ['relay-switch','test-all','configure','clear','preferences','metrics'])await send(p,c,{type,endpoint:relayEndpoints[1]});assert.equal(p.transport.endpoint,endpoint);assert.equal(p.jar.snapshot(base,'a').local.saved,'kept');assert.equal(p.pages.size,1);});
 test('privileged bridge enforces CORS even when a page bypasses its Fetch wrapper',async t=>{const f=await setup(t),p=f.proxy;await p.navigate('a',base);const c=p.pages.get('a').context;f.plans.set(p.transport.endpoint,{request:()=>new Response('private',{headers:{'x-private':'secret'}})});await send(p,c,{type:'fetch',requestId:1,url:'https://foreign.example/'});assert.match(c.window.messages.at(-1).error,/permit/);await send(p,c,{type:'fetch',requestId:2,url:'https://foreign.example/',options:{mode:'no-cors'}});const result=c.window.messages.at(-1).result;assert.equal(result.type,'opaque');assert.equal(result.status,0);assert.equal(result.bytes.byteLength,0);assert.deepEqual(result.headers,[]);});
+
+test('a handshake completing after page cancellation is closed before delivery',async t=>{
+ const f=await setup(t),p=f.proxy;
+ let socket;
+ f.engine.CurlWebSocket=class{
+  constructor(){socket=this;this.session_ptr=42;this.connected=false}
+  close(){if(this.connected){this.session_ptr=null;this.onclose()}}
+ };
+ await p.navigate('a',base);
+ await send(p,p.pages.get('a').context,{type:'socket-open',socketId:'1',requestId:1,url:'wss://chat.example/'});
+ p.close('a');assert(p.relaySockets.has(socket));
+ socket.connected=true;socket.onopen();p.pruneRelaySockets();
+ assert.equal(p.relaySockets.size,0);
+});

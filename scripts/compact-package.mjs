@@ -2,8 +2,8 @@
 import {parse} from 'acorn';
 import {losslessPng} from './png-idat.mjs';
 import {full} from 'acorn-walk';
-import {spawnSync} from 'node:child_process';
-import {gunzipSync} from 'node:zlib';
+import {gzipSync} from 'node:zlib';
+import {packSource,sourceHelpers} from './packed-source.mjs';
 import {validateStandaloneOutput} from './standalone-output.mjs';
 
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c');
@@ -26,20 +26,15 @@ function svgParts(url){
  const compressed=losslessPng(Buffer.from(image[1],'base64')).toString('base64');
  return {left,right,png:image[0],compressed:pngPrefix+compressed,encoded:left+compressed+right};
 }
-export function compressSource(url){
- const tar=gunzipSync(Buffer.from(url.split(',')[1],'base64'));
- const result=spawnSync('xz',['-6','--stdout'],{input:tar,maxBuffer:tar.length+1048576});
- if(result.status!==0)throw Error('xz is required on the build machine: '+(result.error?.message||result.stderr));
- const check=spawnSync('xz',['-dc'],{input:result.stdout,maxBuffer:tar.length+1024});
- if(check.status!==0||!check.stdout.equals(tar))throw Error('Corresponding source archive failed byte-for-byte verification');
- return 'data:application/x-xz;base64,'+result.stdout.toString('base64');
-}
-
 export function compactPackage(input){
  validateStandaloneOutput(input);
  const match=modulePattern.exec(input);
  const [opening,tail]=[input.slice(0,match.index),input.slice(match.index+match[0].length)];
  const source=match[1],ast=parse(source,{ecmaVersion:'latest',sourceType:'module'});
+ const loaders=[];
+ full(ast,n=>{
+  if(n.type==='FunctionDeclaration'&&!n.params.length&&n.end-n.start<1000&&source.slice(n.start,n.end).includes('failed to load wasm binary file at'))loaders.push(n);
+ });
  const values=[];full(ast,node=>{if(node.type==='Literal'&&typeof node.value==='string')values.push(node);});
  const slots=[],setup=[],edits=[],refs=new Map(),carriers=[];
  const put=(value,expression)=>{const id=setup.length;setup.push('const voidAsset'+id+'='+expression+';');refs.set(value,'voidAsset'+id);return 'voidAsset'+id;};
@@ -77,22 +72,35 @@ export function compactPackage(input){
  // Download-only properties stay lazy, including fonts' license files.
  const downloadObject=ast.body.flatMap(n=>n.declarations||[]).find(d=>d.id.name==='embeddedFiles')?.init;
  if(downloadObject?.type!=='ObjectExpression')throw Error('Missing embedded file directory');
- const seenDownloads=new Map();
+ const wasm=values.filter(n=>n.value.startsWith('data:application/octet-stream;base64,')&&n.value.length>1000000);
+ if(wasm.length!==1||loaders.length!==1)throw Error('Unexpected pinned libcurl WASM bootstrap');
+ const compressed=gzipSync(Buffer.from(wasm[0].value.split(',')[1],'base64'),{level:9});
+ const binary=carrier('data:application/wasm+gzip;base64,'+compressed.toString('base64'));
+ // Keep libcurl's single-file initialization and native error handling. Replace
+ // only the binary loader, so fetch never parses a multi-megabyte data URL.
+ edits.push([wasm[0].start,wasm[0].end,literal('data:application/octet-stream;base64,')]);
+ edits.push([loaders[0].body.start,loaders[0].body.end,'{return voidWasm()}']);
+ const shared=[...refs].filter(([v])=>v.startsWith(pngPrefix)).map(([v,id])=>[v,'voidDecode('+id+')']);
+ const fonts=opening.match(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g)||[];
+ fonts.forEach((font,i)=>shared.push([font,'voidDecode(fonts['+i+'])']));
+ const downloads=new Map(downloadObject.properties.map(p=>[p.key.value,p.value.value]));
+ const archive=downloads.get('/source.tar.gz');downloads.delete('/source.tar.gz');
+ const packed=packSource(archive,wasm[0].value,shared,downloads);
+ const helpers=sourceHelpers(binary,carrier(packed.value),packed.restore);
  for(const prop of downloadObject.properties){
-  const name=prop.key.value,old=prop.value.value;
-  const value=name==='/source.tar.gz'?compressSource(old):old;
-  let expr=seenDownloads.get(value);if(!expr){expr=carrier(value);seenDownloads.set(value,expr);}
-  edits.push([prop.start,prop.end,'get '+literal(name)+'(){return '+expr+'}']);
+  const name=prop.key.value;
+  const expr=name==='/source.tar.gz'?'null':packed.files.has(name)?literal(packed.files.get(name)):carrier(prop.value.value);
+  edits.push([prop.start,prop.end,literal(name)+':'+expr]);
  }
  for(const node of values){
-  let expr=refs.get(node.value);
-  if(node.value.startsWith('data:application/octet-stream;base64,')&&node.value.length>1000000)expr=carrier(node.value);
-  if(expr)edits.push([node.start,node.end,expr]);
+  const expr=refs.get(node.value);if(expr)edits.push([node.start,node.end,expr]);
  }
  let code=replaceSpans(source,edits);
  const eager="globalThis.__VOID_DOCUMENT__='<!doctype html>'+document.documentElement.outerHTML;";
- if(!code.includes(eager))throw Error('Unknown blank-document bootstrap');
- code=code.replace(eager,'').replaceAll('/source.tar.gz','/source.tar.xz').replaceAll('void-iii-source.tar.gz','void-iii-source.tar.xz');
+ const original="const value=embeddedFiles[href],comma=value.indexOf(','),bytes=decodeDownload(value.slice(comma+1)),url=URL.createObjectURL(new Blob([bytes],{type:value.slice(5,value.indexOf(';'))}));";
+ if(!code.includes(eager)||!code.includes(original))throw Error('Unknown standalone bootstrap');
+ code=code.replace(eager,'').replace("document.addEventListener('click',event=>","document.addEventListener('click',async event=>")
+  .replace(original,'const url=URL.createObjectURL(await voidDownload(embeddedFiles[href]));');
  const templates=carriers.map(({id,value})=>'<template id="'+id+'">'+slot(value,'document.getElementById('+literal(id)+').content.textContent')+'</template>').join('');
  const moduleSlot=slot(null,'document.querySelector(\'script[type="module"]\').textContent');
  const skeleton=head+templates+'<script type="module">'+moduleSlot+'</script>'+tail;
@@ -105,7 +113,7 @@ export function compactPackage(input){
    const s=byMarker.get(part);return s?'voidShellParts['+slots.indexOf(s)+']'+(s.read.endsWith('.textContent')?'.textContent':''):literal(part);
  });
  const prelude=setup.join('\n')+'\nconst voidShellParts=['+refsForShell.join(',')+'];\nObject.defineProperty(globalThis,"__VOID_DOCUMENT__",{configurable:true,get(){return ['+segments.join(',')+'].join("")}});\n';
- byMarker.get(moduleSlot).value=prelude+code;
+ byMarker.get(moduleSlot).value=prelude+helpers+code;
  const html=fragments.map(part=>byMarker.get(part)?.value??part).join('');
  validateStandaloneOutput(html);
  return html;

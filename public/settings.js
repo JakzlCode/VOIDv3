@@ -1,3 +1,5 @@
+import {defaultLogLimit,normalizeLogLimit} from './log-retention.js';
+import {transportConfig} from './transport-config.js';
 import {normalizeAccentColors} from './accent-colors.js';
 import {panicDestination} from './panic-destination.js';
 import {schedulingConfig} from './request-budget.js';
@@ -25,10 +27,10 @@ export function safeUrl(value) {
 }
 export function saveStartupUrl(value){const url=safeUrl(value.trim());if(!url)throw new Error('Enter a full HTTP or HTTPS URL without credentials.');return updateSettings({homeUrl:url});}
 export function defaultSettings(mac=isMac) {
-  return {version:5,sharedPreferencesVersion:1,autoSyncSettings:true,autoOpenBlank:false,showFullUrl:true,contextMenuLayout:{},quickSettingsOrder:normalizeQuickSettingsOrder(),shortcutPreset:null,relays:defaultRelayConfig(),requestScheduling:schedulingConfig(),starredSettings:[],shortcutCustomizations:[],startup:'homepage',homeUrl:'https://example.com/',newTab:'home',confirmClose:true,confirmBeforeLeaving:false,contextMenuBehavior:'interface',saveSession:false,scrollingWarningDismissed:false,
+  return {logFollow:true,logLimit:defaultLogLimit,logWidth:410,autoUpdates:true,extensions:{},transport:transportConfig(),version:5,sharedPreferencesVersion:1,autoSyncSettings:true,autoOpenBlank:false,showFullUrl:true,contextMenuLayout:{},quickSettingsOrder:normalizeQuickSettingsOrder(),shortcutPreset:null,relays:defaultRelayConfig(),requestScheduling:schedulingConfig(),starredSettings:[],shortcutCustomizations:[],startup:'homepage',homeUrl:'https://example.com/',newTab:'home',confirmClose:true,confirmBeforeLeaving:false,contextMenuBehavior:'interface',saveSession:false,scrollingWarningDismissed:false,
     sidebar:defaultSidebar(),addressToolsExpanded:true,lastSettingsSection:'general',tabsOrientation:'vertical',bookmarksOrientation:'horizontal',showBookmarks:true,
     newWindowTabs:true,searchEngine:'bing',customSearchEngines:[],searchEngineOverrides:{},addressSearch:true,searchNewTab:false,
-    appearance:{popupBlur:true,theme:'purple',logo:'auto',accent:'#9b6dff',...fontDefaults,...scrollingDefaults,pageScrollbarsConfigured:false,pageScrollbarsReviewNeeded:false,motion:true,customAccent:null,customAccents:[],...defaultTokens()},shortcuts:shortcutDefaults(mac),panic:{enabled:false,action:'navigate',url:'',internalPage:'void://home',closeOthers:false},tabAppearance:defaultTabAppearance()};
+    appearance:{holidayMode:false,pressFeedback:'highlight',popupBlur:true,theme:'purple',logo:'auto',accent:'#9b6dff',...fontDefaults,...scrollingDefaults,pageScrollbarsConfigured:false,pageScrollbarsReviewNeeded:false,motion:true,customAccent:null,customAccents:[],...defaultTokens()},shortcuts:shortcutDefaults(mac),panic:{enabled:false,action:'navigate',url:'',internalPage:'void://home',closeOthers:false},tabAppearance:defaultTabAppearance()};
 }
 export function migrateSettings(saved={},legacyAppearance={},mac=isMac) {
   if(!saved||typeof saved!=='object')saved={};
@@ -56,13 +58,13 @@ export function migrateSettings(saved={},legacyAppearance={},mac=isMac) {
   const startup=choices(saved.startup,['homepage','newtab','restore','home'],saved.restoreTabs===true?'restore':'homepage');
   const {customSearchEngines,searchEngineOverrides}=normalizeSearchConfiguration(saved.customSearchEngines,saved.searchEngineOverrides);
   const enabledEngines=availableSearchEngines(customSearchEngines,searchEngineOverrides);
-  return {...defaults,autoSyncSettings:bool(saved.autoSyncSettings,true),autoOpenBlank:bool(saved.autoOpenBlank,false),showFullUrl:bool(saved.showFullUrl,true),contextMenuLayout:normalizeContextMenus(saved.contextMenuLayout),quickSettingsOrder:normalizeQuickSettingsOrder(saved.quickSettingsOrder),shortcutPreset:choices(saved.shortcutPreset,['primary','alt'],null),relays:normalizeRelayConfig(saved.relays),requestScheduling:schedulingConfig(saved.requestScheduling),starredSettings:[...new Set((Array.isArray(saved.starredSettings)?saved.starredSettings:[]).filter(validFavoriteId))].slice(0,150),startup,homeUrl:safeUrl(saved.homeUrl)||defaults.homeUrl,newTab:saved.newTab==='blank'?'blank':'home',
+  return {...defaults,logFollow:bool(saved.logFollow,true),logLimit:normalizeLogLimit(saved.logLimit),logWidth:Number.isInteger(saved.logWidth)?Math.max(310,Math.min(960,saved.logWidth)):410,autoUpdates:bool(saved.autoUpdates,true),extensions:saved.extensions&&typeof saved.extensions==='object'&&!Array.isArray(saved.extensions)?structuredClone(saved.extensions):{},transport:transportConfig(saved.transport),autoSyncSettings:bool(saved.autoSyncSettings,true),autoOpenBlank:bool(saved.autoOpenBlank,false),showFullUrl:bool(saved.showFullUrl,true),contextMenuLayout:normalizeContextMenus(saved.contextMenuLayout),quickSettingsOrder:normalizeQuickSettingsOrder(saved.quickSettingsOrder),shortcutPreset:choices(saved.shortcutPreset,['primary','alt'],null),relays:normalizeRelayConfig(saved.relays),requestScheduling:schedulingConfig(saved.requestScheduling),starredSettings:[...new Set((Array.isArray(saved.starredSettings)?saved.starredSettings:[]).filter(validFavoriteId))].slice(0,150),startup,homeUrl:safeUrl(saved.homeUrl)||defaults.homeUrl,newTab:saved.newTab==='blank'?'blank':'home',
     sidebar:normalizeSidebar(saved.sidebar),addressToolsExpanded:bool(saved.addressToolsExpanded,true),lastSettingsSection:choices(saved.lastSettingsSection,['general','appearance','browsing','shortcuts','privacy','advanced','about'],'general'),
     tabsOrientation:choices(saved.tabsOrientation,['vertical','horizontal'],'vertical'),bookmarksOrientation:choices(saved.bookmarksOrientation,['horizontal','vertical'],'horizontal'),showBookmarks:bool(saved.showBookmarks,true),
     confirmClose:bool(saved.confirmClose,true),confirmBeforeLeaving:bool(saved.confirmBeforeLeaving,defaults.confirmBeforeLeaving),contextMenuBehavior:choices(saved.contextMenuBehavior,contextMenuOptions.map(([value])=>value),defaults.contextMenuBehavior),saveSession:startup==='restore'||bool(saved.saveSession,saved.restoreTabs===true),scrollingWarningDismissed:bool(saved.scrollingWarningDismissed,false),
     newWindowTabs:bool(saved.newWindowTabs,true),customSearchEngines,searchEngineOverrides,searchEngine:choices(saved.searchEngine,enabledEngines.map(x=>x.value),saved.searchEngine==='startpage'?(enabledEngines.find(x=>x.value==='duckduckgo')||enabledEngines[0]).value:enabledEngines[0].value),
     addressSearch:bool(saved.addressSearch,true),searchNewTab:bool(saved.searchNewTab,false),
-    appearance:{popupBlur:bool(look.popupBlur,defaults.appearance.popupBlur),theme:choices(look.theme,['purple','midnight','light'],'purple'),logo:normalizeLogoChoice(look.logo),accent:/^#[\da-f]{6}$/i.test(look.accent||'')?look.accent.toLowerCase():defaults.appearance.accent,
+    appearance:{holidayMode:bool(look.holidayMode,false),pressFeedback:choices(look.pressFeedback,['highlight','scale'],'highlight'),popupBlur:bool(look.popupBlur,defaults.appearance.popupBlur),theme:choices(look.theme,['purple','midnight','light'],'purple'),logo:normalizeLogoChoice(look.logo),accent:/^#[\da-f]{6}$/i.test(look.accent||'')?look.accent.toLowerCase():defaults.appearance.accent,
       customAccents:normalizeAccentColors(look.customAccents,look.customAccent,look.accent),
       customAccent:normalizeAccentColors(look.customAccents,look.customAccent,look.accent).at(-1)||null,
       font:validFont(font)?font:fontDefaults.font,addressFont:validFont(look.addressFont)?look.addressFont:fontDefaults.addressFont,...tokens,lastAnimationSpeed,customScrollbars:bool(look.customScrollbars,true),elasticScrolling:bool(look.elasticScrolling,true),elasticity:normalizeElasticity(look.elasticity),bouncebackStrength:normalizeBouncebackStrength(look.bouncebackStrength),pageScrollbars:!ambiguousPage&&bool(look.pageScrollbars,false),pageScrollbarsConfigured:pageConfigured,pageScrollbarsReviewNeeded:!pageConfigured&&(ambiguousPage||look.pageScrollbarsReviewNeeded===true),motion:tokens.animationSpeed>0},
@@ -73,10 +75,19 @@ const privateKey='void-iii:private-settings:v1';
 function privateSettings(){try{const value=JSON.parse(globalThis.sessionStorage?.getItem(privateKey)||'null');return value?.autoSyncSettings===false?value:null;}catch{return null;}}
 function leavePrivateStore(){try{globalThis.sessionStorage?.removeItem(privateKey);}catch{}}
 export function writeSettingsSnapshot(value){
+ const old=value.autoSyncSettings===false?privateSettings():storage.read('settings',null);
+ value={...preserveExtra(old,value),appearance:preserveExtra(old?.appearance,value.appearance)};
  if(value.autoSyncSettings!==false)return storage.write('settings',value);
  try{globalThis.sessionStorage.setItem(privateKey,JSON.stringify(value));return true;}catch{return false;}
 }
 const saved=privateSettings()||storage.read('settings',{});
+// Keep fields introduced by later builds out of the active runtime and sync packets.
+// They survive round trips on disk without acquiring control over this build.
+function preserveExtra(saved,current){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))return current;
+ const extra=Object.entries(saved).filter(([k])=>!Object.hasOwn(current,k)&&!['__proto__','constructor','prototype','applicationVersion','restoreTabs'].includes(k));
+ return {...Object.fromEntries(extra),...current};
+}
 export const settings=migrateSettings(mergeInstanceAppearance(saved,saved.sharedPreferencesVersion===1?null:readInstanceAppearance()),storage.read('appearance',{}));
 saveInstanceAppearance(settings);
 const listeners=new Set();

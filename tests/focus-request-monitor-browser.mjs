@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { browserPath } from './browser-path.mjs';
 
 const origin = 'https://void-request-fixture.test';
-const reportDir = 'test-results/compact-request-status';
+const reportDir = process.env.VOID_REQUEST_REPORT || 'test-results/compact-request-status';
 const fixture = `
   export async function createProxy() {
     let selected, documentId;
@@ -94,52 +94,94 @@ try {
   await page.goto(origin);
   await waitText('#status','Ready');
   const readyGeometry = await checkStatusGeometry();
-  await page.locator('#new-tab').click();
-  const first = page.getByRole('tab').first(), second = page.getByRole('tab').nth(1);
-  await first.click();
-  assert(await matches(first, ':focus'));
-  await page.keyboard.press('x');
-  assert(await matches(first, ':focus-visible'), 'Browser heuristic should reproduce in the fixture');
-  assert.equal(await outline(first), 'none');
-  assert.equal(await first.getAttribute('aria-selected'), 'true');
-  await page.keyboard.press('Alt+j');
-  assert.equal(await second.getAttribute('aria-selected'), 'true');
-  assert.equal(await outline(first),'none');
-  for (let cycle=0;cycle<3;cycle++) {
-    await first.locator('.tab-glyph').click();
-    await second.locator('.tab-glyph').click();
-  }
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Shift+Tab');
-  assert(await matches(second,':focus-visible'));
-  assert.equal(await outline(second),'solid');
-  await page.keyboard.press('ArrowUp');
-  assert(await matches(first,':focus-visible'));
-  assert.equal(await first.getAttribute('aria-selected'),'true');
-  await page.locator('[data-tab-id]').nth(1).hover();
-  await page.locator('[data-close-tab]').nth(1).click();
-  assert.equal(await page.getByRole('tab').count(),1);
-  pass('Pointer tab selection, ordinary letters, configured shortcut, repeated icon switching, close buttons, Tab / Shift+Tab and arrow navigation');
+  if(!process.argv.includes('--activity-only')){
+    await page.locator('#new-tab').click();
+    const first = page.getByRole('tab').first(), second = page.getByRole('tab').nth(1);
+    await first.click();
+    assert(await matches(first, ':focus'));
+    await page.keyboard.press('x');
+    assert(await matches(first, ':focus-visible'), 'Browser heuristic should reproduce in the fixture');
+    assert.equal(await outline(first), 'none');
+    assert.equal(await first.getAttribute('aria-selected'), 'true');
+    await page.keyboard.press('Alt+j');
+    assert.equal(await second.getAttribute('aria-selected'), 'true');
+    assert.equal(await outline(first),'none');
+    for (let cycle=0;cycle<3;cycle++) {
+      await first.locator('.tab-glyph').click();
+      await second.locator('.tab-glyph').click();
+    }
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    assert(await matches(second,':focus-visible'));
+    assert.equal(await outline(second),'solid');
+    await page.keyboard.press('ArrowUp');
+    assert(await matches(first,':focus-visible'));
+    assert.equal(await first.getAttribute('aria-selected'),'true');
+    await page.locator('[data-tab-id]').nth(1).hover();
+    await page.locator('[data-close-tab]').nth(1).click();
+    assert.equal(await page.getByRole('tab').count(),1);
+    pass('Pointer tab selection, ordinary letters, configured shortcut, repeated icon switching, close buttons, Tab / Shift+Tab and arrow navigation');
 
-  await page.locator('#settings-button').click();
-  await page.keyboard.press('x');
-  assert.equal(await outline(page.locator('#settings-button')),'none');
-  await page.locator('#search-engine [role=combobox]').click();
-  await page.keyboard.press('ArrowDown');
-  assert(await page.getByRole('listbox').isVisible());
-  await page.keyboard.press('Escape');
-  assert(await matches(page.locator('#search-engine [role=combobox]'),':focus-visible'));
+    await page.locator('#settings-button').click();
+    await page.keyboard.press('x');
+    assert.equal(await outline(page.locator('#settings-button')),'none');
+    await page.locator('#search-engine [role=combobox]').click();
+    await page.keyboard.press('ArrowDown');
+    assert(await page.getByRole('listbox').isVisible());
+    await page.keyboard.press('Escape');
+    assert(await matches(page.locator('#search-engine [role=combobox]'),':focus-visible'));
+  }
   const address = page.locator('#address');
   await address.fill('https://fixture.example/');
   assert(await matches(page.locator('.address-bar'),':focus-within'));
   await address.press('Enter');
   await page.getByRole('tab', {name:'Fixture site'}).waitFor();
-  await page.locator('#tabs').getByRole('tab',{name:'Fixture site'}).click({button:'right'});
-  await page.getByRole('menu').waitFor();
-  await page.keyboard.press('ArrowDown');
-  assert(await page.getByRole('menu').locator(':focus-visible').count());
-  await page.keyboard.press('Escape');
-  pass('Settings, search selector, address field and keyboard context menu retain focus feedback');
+  if(!process.argv.includes('--activity-only')){
+    await page.locator('#tabs').getByRole('tab',{name:'Fixture site'}).click({button:'right'});
+    await page.getByRole('menu').waitFor();
+    await page.keyboard.press('ArrowDown');
+    assert(await page.getByRole('menu').locator(':focus-visible').count());
+    await page.keyboard.press('Escape');
+    pass('Settings, search selector, address field and keyboard context menu retain focus feedback');
+  }
+
+  const active=page.locator('#tabs .tab-row.active');
+  const glyph=active.locator('.tab-glyph');
+  const favicon=async present=>page.evaluate(present=>{
+   const url='https://fixture.example/';
+   const id=document.querySelector('#tabs .tab-row.active').dataset.tabId;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=16;
+   const ctx=canvas.getContext('2d');
+   ctx.fillRect(1,3,10,12);
+   requestFixture.emit('favicon',{id,pageUrl:url,url:present?canvas.toDataURL():''});
+   requestFixture.emit('state',{id,url,title:'Fixture site',loading:!present,history:[url],index:0});
+  },present);
+  await page.locator('#sidebar-toggle').click();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#browser-sidebar').getBoundingClientRect().width-60)<.5);
+  const centered=async visual=>assert(await glyph.evaluate((element,visual)=>{
+   const row=element.closest('.tab-row').getBoundingClientRect();
+   const image=element.querySelector('img');
+   const r=visual&&image?image.getBoundingClientRect():element.getBoundingClientRect();
+   const x=r.x+(visual?6:8),y=r.y+(visual?9:8);
+   return Math.abs(x-row.x-row.width/2)<.55&&Math.abs(y-row.y-row.height/2)<.55;
+  },visual));
+  await favicon(true);
+  await glyph.locator('img').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#tabs .tab-row.active .tab-glyph').style.getPropertyValue('--favicon-x')==='2px');
+  await centered(true);
+  await page.evaluate(()=>{
+   const id=document.querySelector('#tabs .tab-row.active').dataset.tabId,url='https://fixture.example/';
+   requestFixture.emit('state',{id,url,title:'Fixture site',loading:true,history:[url],index:0});
+  });
+  await active.locator('.tab-glyph.loading').waitFor();
+  // A spinning border has a larger axis-aligned box during rotation but its center is stable.
+  assert(await glyph.evaluate(element=>{
+   const row=element.closest('.tab-row').getBoundingClientRect(),r=element.getBoundingClientRect();
+   return Math.abs(r.x+r.width/2-row.x-row.width/2)<.55&&Math.abs(r.y+r.height/2-row.y-row.height/2)<.55;
+  }));
+  await favicon(true);
+  await page.locator('#sidebar-toggle').click();
+  pass('The collapsed sidebar centers a favicon with asymmetric transparent padding and a rotating loading icon');
 
   await chip.click();
   await panel.waitFor();
@@ -178,15 +220,42 @@ try {
     requestFixture.emit('requests',{active:0,queued:0,completed:55});
   });
   await page.waitForFunction(() => document.querySelectorAll('.request-responses li').length === 20);
+  const scroll = panel.locator('.request-monitor-content');
+  await page.waitForFunction(() => document.querySelector('.request-monitor-content')?.dataset.scrollReady === 'true');
+  const thumb=scroll.locator('.scrollbar-thumb').first();
+  const rail=scroll.locator('.scrollbar-rail').first();
+  const resting=await thumb.getAttribute('d');
+  assert(!resting.includes(' A '));
+  const anchorTrack=await rail.getAttribute('d');
+  await scroll.hover();
+  await page.mouse.wheel(0,80);
+  await page.waitForFunction(() => document.querySelector('.request-monitor-content').scrollTop > 0);
+  assert.equal(await thumb.getAttribute('d'),resting);
+  for(const direction of [-1,1]){
+    await scroll.evaluate((node,direction)=>node.scrollTop=direction<0?0:node.scrollHeight,direction);
+    await page.waitForFunction(()=>document.querySelector('.request-monitor-content').dataset.elasticOffset==='0');
+    await page.mouse.wheel(0,90*direction);
+    await page.waitForFunction(direction=>{
+      const node=document.querySelector('.request-monitor-content');
+      return Number(node.dataset.elasticOffset)*direction<0&&node.querySelector('.scrollbar-thumb').getAttribute('d').includes(' A ');
+    },direction);
+    assert.equal(await rail.getAttribute('d'),anchorTrack);
+    const suffix=direction<0?'top':'bottom';
+    await page.screenshot({path:`${reportDir}/elastic-${suffix}.png`});
+    await page.waitForFunction(()=>document.querySelector('.request-monitor-content').dataset.elasticOffset==='0');
+    assert.equal(await thumb.getAttribute('d'),resting);
+  }
+  pass('Request Activity scrollbar stays straight while scrolling, curves at either elastic edge and returns to its stationary track');
   await page.setViewportSize({width:360,height:430});
   await prefs({appearance:{theme:'light',motion:false}});
   const rect = await panel.boundingBox();
   assert(rect.x>=0 && rect.y>=0 && rect.x+rect.width<=360 && rect.y+rect.height<=430);
-  const list = panel.locator('ol');
+  const list = panel.locator('.request-monitor-content');
   assert(await list.evaluate(list => list.scrollHeight > list.clientHeight));
+  await list.evaluate(node=>node.scrollTop=0);
   await list.hover();
   await page.mouse.wheel(0,130);
-  await page.waitForFunction(() => document.querySelector('.request-responses').scrollTop > 0);
+  await page.waitForFunction(() => document.querySelector('.request-monitor-content').scrollTop > 0);
   await page.screenshot({path:`${reportDir}/${process.env.VOID_FOCUS_REPORT || 'chromium'}-paper.png`});
   await page.keyboard.press('Escape');
   await panelGone();
@@ -201,6 +270,8 @@ try {
   await chip.click();
   await page.locator('#metrics-button').click();
   await panelGone();
+  // The dismissal gesture is consumed by the shared popup manager.
+  await page.locator('#metrics-button').click();
   await page.getByRole('dialog',{name:'Browser Metrics'}).waitFor();
   await page.keyboard.press('Escape');
   await page.getByRole('dialog',{name:'Browser Metrics'}).waitFor({state:'hidden'});

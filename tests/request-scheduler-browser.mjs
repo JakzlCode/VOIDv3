@@ -389,13 +389,14 @@ try{
   report.afterOffline=await page.evaluate(async()=>(await fixtureProxy.transport.fetch('http://r0.void-fixture.test/api?online')).status);assert.equal(report.afterOffline,200);
   if(await page.evaluate(()=>!!fixtureProxy.configureScheduling)){
    await page.locator('#settings-button').click();await page.locator('[data-section=advanced]').click();await page.getByText('Request scheduling',{exact:true}).filter({visible:true}).click();
-   for(const [label,value] of [['Concurrency mode','Fixed'],['Maximum simultaneous requests','16']]){
-    await page.getByRole('combobox',{name:label,exact:true}).click();await page.getByRole('option',{name:value,exact:true}).click();
-   }
+   await page.getByRole('combobox',{name:'Concurrency mode',exact:true}).click();
+   await page.getByRole('option',{name:'Fixed',exact:true}).click();
+   const limit=page.locator('[data-request-limit]');await limit.press('Home');
+   for(let i=0;i<3;i++)await limit.press('ArrowRight');
    await page.waitForFunction(()=>fixtureProxy.transport.queue.limit===16&&!fixtureProxy.transport.queue.config.adaptive);
-   await page.locator('#request-activity').click();await page.locator('#request-monitor [data-request-scheduler] summary').click();
-   await page.waitForFunction(()=>document.querySelector('[data-scheduler-summary]').textContent.includes('16 slots'));
-   report.monitor=await page.locator('[data-scheduler-summary]').innerText();
+   await page.locator('#request-activity').click();
+   assert.equal(await page.locator('#request-monitor :is([data-request-scheduler], [data-request-limit], [role=combobox])').count(),0);
+   report.monitor='Activity only';
    await page.reload();await page.waitForFunction(()=>window.fixtureProxy);
    report.persisted=await page.evaluate(()=>fixtureProxy.transport.queue.config);assert.deepEqual(report.persisted,{maximum:16,adaptive:false});
   }

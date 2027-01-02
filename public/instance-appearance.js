@@ -1,7 +1,7 @@
 import {sliders} from './design-tokens.js';
 import {normalizeTabAppearance} from './tab-identity.js';
 const KEY='void-iii:instance-appearance:v1';
-export const appearanceKeys=new Set(['popupBlur','theme','logo','accent','customAccent','customAccents','font','addressFont','motion','lastAnimationSpeed','customScrollbars','elasticScrolling','pageScrollbars','pageScrollbarsConfigured','pageScrollbarsReviewNeeded',...sliders.map(item=>item.key)]);
+export const appearanceKeys=new Set(['holidayMode','pressFeedback','popupBlur','theme','logo','accent','customAccent','customAccents','font','addressFont','motion','lastAnimationSpeed','customScrollbars','elasticScrolling','pageScrollbars','pageScrollbarsConfigured','pageScrollbarsReviewNeeded',...sliders.map(item=>item.key)]);
 const topKeys=new Set(['appearance','tabsOrientation','bookmarksOrientation','showBookmarks','tabAppearance']);
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)&&[Object.prototype,null].includes(Object.getPrototypeOf(value));
 // Only visual preferences cross this boundary; network/site/profile state never does.

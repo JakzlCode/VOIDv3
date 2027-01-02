@@ -1,0 +1,12 @@
+/update.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store, max-age=0
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+
+/releases/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="VOID-III.html"
+  X-Content-Type-Options: nosniff

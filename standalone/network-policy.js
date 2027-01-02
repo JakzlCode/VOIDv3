@@ -31,8 +31,21 @@ export function withSignal(operation,signal){
 export function deadline(ms,parent,error){
  const controller=new AbortController(),abort=()=>controller.abort(parent.reason);
  if(parent?.aborted)abort();else parent?.addEventListener('abort',abort,{once:true});
- const timer=setTimeout(()=>controller.abort(error),ms);
- return {signal:controller.signal,abort:reason=>controller.abort(reason),dispose(){clearTimeout(timer);parent?.removeEventListener('abort',abort);}};
+ // A transferred stream may outlive the header budget. Keep one timer,
+ // updating its target on progress instead of scheduling a timer per chunk.
+ let timer=setTimeout(()=>controller.abort(error),ms);
+ function idle(timeout,reason,until=Infinity){
+  let last=performance.now();
+  function check(){
+   const now=performance.now(),left=Math.min(timeout-(now-last),until-now);
+   if(left>0)timer=setTimeout(check,Math.ceil(left));
+   else controller.abort(reason);
+  }
+  clearTimeout(timer);
+  timer=setTimeout(check,Math.min(timeout,Math.max(0,until-last)));
+  return ()=>{last=performance.now()};
+ }
+ return {signal:controller.signal,idle,abort:reason=>controller.abort(reason),dispose(){clearTimeout(timer);parent?.removeEventListener('abort',abort);}};
 }
 export const retryable=error=>['connection','transport','wisp-protocol','response-timeout'].includes(failureKind(error));
 export function retryDelay(value,now=Date.now()){if(!value)return 30000;const seconds=Number(value);return Math.max(1000,Math.min(120000,Number.isFinite(seconds)?seconds*1000:Date.parse(value)-now||30000));}

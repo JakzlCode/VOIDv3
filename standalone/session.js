@@ -23,7 +23,7 @@ export class SiteSession {
   if('max-age'in attributes&&/^-?\d+$/.test(attributes['max-age'])&&Number.isFinite(Number(attributes['max-age'])))item.expires=Date.now()+Number(attributes['max-age'])*1000;else if(Number.isFinite(Date.parse(attributes.expires)))item.expires=Date.parse(attributes.expires);
   this.cookies=this.cookies.filter(c=>!(c.name===item.name&&c.domain===domain&&c.path===path)&&(c.expires===null||c.expires>Date.now()));if(item.expires===null||item.expires>Date.now())this.cookies.push(item);this.cookies=this.cookies.slice(-3000);storage.write('standalone-cookies',this.cookies);
  }
- cookieHeader(url,script=false){const u=new URL(url);return this.cookies.filter(c=>(c.hostOnly?u.hostname===c.domain:domainMatches(u.hostname,c.domain))&&pathMatches(u.pathname,c.path)&&(!c.secure||u.protocol==='https:')&&(!script||!c.httpOnly)&&(c.expires===null||c.expires>Date.now())).sort((a,b)=>b.path.length-a.path.length).map(c=>c.name+'='+c.value).join('; ');}
+ cookieHeader(url,script=false){if(!this.cookies.length)return '';const u=new URL(url);return this.cookies.filter(c=>(c.hostOnly?u.hostname===c.domain:domainMatches(u.hostname,c.domain))&&pathMatches(u.pathname,c.path)&&(!c.secure||u.protocol==='https:')&&(!script||!c.httpOnly)&&(c.expires===null||c.expires>Date.now())).sort((a,b)=>b.path.length-a.path.length).map(c=>c.name+'='+c.value).join('; ');}
  snapshot(url,tabId){const origin=new URL(url).origin;return {cookies:this.cookieHeader(url,true),local:this.local[origin]||{},session:this.session[tabId]?.[origin]||{}};}
  write(url,tabId,kind,items){
   if(!['local','session'].includes(kind))throw new Error('Invalid storage kind.');

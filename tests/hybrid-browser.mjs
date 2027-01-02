@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {browserPath} from './browser-path.mjs';
+import {fixture} from './stage1a-fixture.mjs';
+import {pathToFileURL} from 'node:url';
+import {writeFile} from 'node:fs/promises';
+const browser=await chromium.launch({executablePath:browserPath(),chromiumSandbox:true}),f=await fixture();
+const p=await browser.newPage(),report={browser:browser.version(),errors:[]};
+p.on('pageerror',e=>report.errors.push(e.message.slice(0,90)));
+await p.routeWebSocket('**/*',s=>s.close());
+await p.addInitScript(()=>{
+ if(window!==top)return;
+ const dispatch=EventTarget.prototype.dispatchEvent;
+ EventTarget.prototype.dispatchEvent=function(e){if(this.transport&&e.detail?.type==='requests')window.inspected=this;return dispatch.call(this,e);};
+});
+const choose=async(label,option)=>{
+ const trigger=p.getByRole('combobox',{name:label,exact:true});
+ assert(await trigger.isEnabled());await trigger.click();await p.getByRole('option',{name:option}).click();
+};
+const advanced=async()=>{await p.locator('#settings-button').click();await p.locator('[data-section=advanced]').click();};
+const ready=async()=>{await p.waitForFunction(()=>window.__VOID_APP_INITIALIZED__);const btn=p.getByRole('button',{name:/i understand/i});if(await btn.isVisible())await btn.click();await advanced();};
+try{
+ await p.goto(pathToFileURL(process.argv[2]).href);await ready();
+ await p.waitForFunction(()=>window.inspected?.transport.connectionPhase==='retry');
+ await choose('Connection mode','Manual');
+ await p.waitForFunction(()=>inspected.transport.config.mode==='manual');
+ await p.locator('#relay-endpoint').fill('wss://fixture.example/wisp/');
+ await p.locator('#relay-add-form button[type=submit]').click();
+ await choose('Preferred Wisp server',/fixture\.example/);
+ await p.waitForFunction(()=>inspected.transport.config.preferred.includes('fixture.example'));
+ report.manual=true;
+ await choose('Connection mode','Automatic');await p.waitForFunction(()=>inspected.transport.config.mode==='automatic');
+ report.automatic=true;
+ await choose('Transport Mode',/^Hybrid/);
+ await p.locator('#bare-root').fill(f.endpoint);await p.locator('#bare-form button').click();
+ await p.waitForFunction(()=>inspected.mode==='hybrid'&&inspected.transport.diagnostics().bareReady);
+ await choose('Connection mode','Manual');await p.waitForFunction(()=>inspected.transport.wisp.config.mode==='manual');
+ await p.locator('#request-scheduling summary').click();
+ await choose('Concurrency mode','Fixed');const range=p.locator('[data-request-limit]');await range.press('Home');await range.press('ArrowRight');await range.press('ArrowRight');assert.equal(await range.inputValue(),'12');
+ await p.reload();await ready();
+ await p.waitForFunction(()=>inspected.mode==='hybrid'&&inspected.transport.wisp.config.mode==='manual'&&inspected.transport.queue.limit===12&&inspected.transport.diagnostics().bareReady);
+ report.persisted=true;
+ assert.equal(await p.evaluate(async()=>(await inspected.transport.fetch('https://site.example/api')).status),200);
+ report.degraded=true;
+ await choose('Transport Mode',/^Bare v3 Only/);await p.waitForFunction(()=>inspected.mode==='bare'&&inspected.transport.state==='CONNECTED');
+ assert.equal(await p.locator('#request-scheduling').isVisible(),true);
+ await choose('Transport Mode','Wisp Only');await p.waitForFunction(()=>inspected.mode==='wisp');
+ report.switched=true;
+ assert.deepEqual(report.errors,[]);
+}finally{await writeFile(process.argv[3],JSON.stringify(report,null,2));await browser.close();f.close();}

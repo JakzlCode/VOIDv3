@@ -55,3 +55,33 @@ test('allocation guard preserves the pinned successful request and response cont
  const response=await pending;assert.equal(response.status,200);assert.equal((await response.arrayBuffer()).byteLength,0);h.flush();assert.equal(session.requests_list.length,0);assert.equal(h.cleaned.length,1);
  const nativeClear=globalThis.clearInterval;globalThis.clearInterval=id=>h.intervals.delete(id);try{manager.closeSession(session);h.flush();assert.equal(h.intervals.size,0);}finally{globalThis.clearInterval=nativeClear;}
 });
+test('late first bytes and late native success cannot query a detached HTTP handle',()=>{
+ for(const completed of [true,false]){
+  const h=pinned(),s=new h.ctx.HTTPSession(),manager=new RelayConnection({}),ctrl=new AbortController();
+  manager.guardSession(s);
+  let headers=0,finished=false;
+  const ptr=s.stream_response('https://example.com/media',()=>headers++,()=>{if(!finished)s.remove_request(ptr);finished=true;},ctrl.signal);
+  s.start_request(ptr);ctrl.abort();
+  if(completed)s.end_callback(0,0);else s.request_callbacks[0].data(new Uint8Array([1]));
+  h.flush();assert.equal(headers,0);assert.equal(s.active_requests,0);
+  assert.deepEqual(Object.keys(s.request_callbacks),[]);assert.equal(h.cleaned.length,1);
+ }
+});
+test('only complete bodyless final HEAD can map a representation-length mismatch to success',()=>{
+ for(const [method,status,terminated,size,body,code,expected] of [
+  ['HEAD',200,true,128,false,18,0],['HEAD',404,true,12,false,18,0],
+  ['GET',200,true,128,false,18,18],['HEAD',103,true,128,false,18,18],
+  ['HEAD',200,false,128,false,18,18],['HEAD',200,true,0,false,18,18],
+  ['HEAD',200,true,128,true,18,18],['HEAD',200,true,128,false,28,28]
+ ]){
+  const h=pinned(),s=new h.ctx.HTTPSession();let result;
+  s.request_async=url=>s.stream_response(url,()=>{},n=>result=n);
+  new RelayConnection({}).guardSession(s);
+  const ptr=s.request_async('https://example.com/',{method});s.start_request(ptr);
+  const cb=s.request_callbacks[0],header=line=>cb.headers(new TextEncoder().encode(line+'\r\n'));
+  header('HTTP/2 '+status);header('Content-Length: '+size);
+  if(terminated)header('');
+  if(body)cb.data(Uint8Array.of(1));
+  s.end_callback(0,code);assert.equal(result,expected);
+ }
+});

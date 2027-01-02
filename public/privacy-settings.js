@@ -7,6 +7,7 @@ import {recordShortcut,resetShortcut} from './shortcuts.js';
 import {Dropdown} from './components/dropdown.js';
 import {panicConfigurationError,setPanicEnabled,setPanicAction} from './privacy.js';
 import {scopeMarkup,scopeSelector} from './setting-scope.js';
+export const panicActionOptions=[['navigate','Navigate to URL'],['newTab','Open URL in New Tab'],['close','Close VOID III Tab'],['home','Return Home'],['internal','Switch to internal page']];
 const row=(label,control,title=label)=>`<div class="setting-row" data-search-title="${title}"><div class="setting-label"><h2>${label}</h2></div><div class="setting-control">${control}</div></div>`;
 export function privacyControls(){return `<section class="settings-group privacy-tools"><div class="data-action"><div><h2>Open in about:blank</h2><p>The original tab stays open. Browser restrictions may block the new tab; reloading a blank tab may clear it.</p></div><button class="quiet-button" id="open-blank">Open in about:blank</button></div></section>${panicControls()}`;}
 export function panicControls({prefix='',heading=true}={}){return scopeMarkup(`<section class="settings-group privacy-tools panic-controls">
@@ -17,7 +18,7 @@ ${row('Panic action','<div id="panic-action"></div>')}
 ${row('Internal page','<div id="panic-page"></div>')}
 <form class="url-setting" id="panic-form" novalidate><label for="panic-url">Destination URL</label><div><input id="panic-url" type="text" placeholder="https://example.com" spellcheck="false"><button class="quiet-button">Save</button></div><p class="field-error" role="status"></p></form>
 ${row('Close other VOID III tabs','<label class="switch"><input type="checkbox" id="panic-close-others" aria-label="Close other VOID III tabs when panic key is used"><span></span></label>')}
-<p class="control-note" id="panic-action-note"></p><div class="panic-close-help" id="panic-close-help" hidden><button type="button" id="panic-close-disclosure" aria-expanded="false" aria-controls="panic-close-explanation">${icon('chevron')}<span>Why might the browser block this?</span></button><div id="panic-close-explanation" hidden><p>Browsers typically restrict scripts from closing manually opened tabs. Tabs opened by a script are generally closable by script. Chromium, Chrome, and Opera GX have no supported setting that lets websites reliably close manually opened tabs. To close the current browser tab yourself, press <kbd>Command + W</kbd> on macOS or <kbd>Ctrl + W</kbd> on Windows or Linux.</p></div></div><p class="field-error" id="panic-config-error" role="status"></p><div class="setting-actions"><button class="quiet-button" id="test-panic">Test Panic Key</button></div>
+<p class="control-note" id="panic-action-note"></p><div class="panic-close-help" id="panic-close-help" hidden><button type="button" class="disclosure-heading" id="panic-close-disclosure" aria-expanded="false" aria-controls="panic-close-explanation"><span class="disclosure-label">${icon('chevron')}<span>Why might the browser block this?</span></span></button><div id="panic-close-explanation" hidden><p>Browsers typically restrict scripts from closing manually opened tabs. Tabs opened by a script are generally closable by script. Chromium, Chrome, and Opera GX have no supported setting that lets websites reliably close manually opened tabs. To close the current browser tab yourself, press <kbd>Command + W</kbd> on macOS or <kbd>Ctrl + W</kbd> on Windows or Linux.</p></div></div><p class="field-error" id="panic-config-error" role="status"></p><div class="setting-actions"><button class="quiet-button" id="test-panic">Test Panic Key</button></div>
 
 </section>`,prefix);}
 export class PrivacySettings {
@@ -26,7 +27,7 @@ export class PrivacySettings {
   if($('#open-blank'))$('#open-blank').onclick=()=>callbacks.dataAction('open-blank');
   $('#panic-enabled').onchange=event=>{const error=event.target.checked?panicConfigurationError(settings.panic,settings.shortcuts.panic):'';$('#panic-config-error').textContent=error;if(error){event.target.checked=false;return;}setPanicEnabled(event.target.checked);};
   $('#privacy-panic-key').onclick=()=>recordShortcut('panic',reserved=>{if(reserved)callbacks.toast('Saved. This shortcut may be reserved by the host browser.');});
-  this.action=dropdown('panic-action','Panic action',[['navigate','Navigate to URL'],['newTab','Open URL in New Tab'],['close','Close VOID III Tab'],['home','Return Home'],['internal','Switch to internal page']].map(([value,label])=>({value,label})),settings.panic.action,action=>setPanicAction(action));
+  this.action=dropdown('panic-action','Panic action',panicActionOptions.map(([value,label])=>({value,label})),settings.panic.action,action=>setPanicAction(action));
   this.internal=dropdown('panic-page','Panic internal page',[['void://home','Home'],['void://settings/general','General Settings'],['void://settings/appearance','Appearance'],['void://settings/browsing','Browsing']].map(([value,label])=>({value,label})),settings.panic.internalPage,internalPage=>updateSettings({panic:{internalPage}}));
   $('#panic-clear-key').innerHTML=icon('reload');
   $('#panic-clear-key').onclick=()=>resetShortcut('panic');

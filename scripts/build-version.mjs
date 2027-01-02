@@ -7,12 +7,14 @@ export async function readBuildVersion(root){
  return version;
 }
 
-export const versionModule=version=>'// Generated from package.json.\nexport const VERSION='+JSON.stringify(version)+';\n';
+export const versionModule=(version,revision)=>'// Generated from package.json.\nexport const VERSION='+JSON.stringify(version.split('-')[0])+';\n'+(revision===undefined?'':'export const BUILD_REVISION='+revision+';\nexport const STABLE_BUILD='+!version.includes('-')+';\n');
 export const versionMeta=version=>'<meta name="application-version" content="'+version+'">';
 
 export async function syncBuildVersion(root){
  const version=await readBuildVersion(root),file=join(root,'public/version.js');
- const module=versionModule(version);
+ const {buildRevision}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+ if(buildRevision!==undefined&&(!Number.isSafeInteger(buildRevision)||buildRevision<1))throw Error('Invalid build revision');
+ const module=versionModule(version,buildRevision);
  if(await readFile(file,'utf8').catch(error=>{if(error.code!=='ENOENT')throw error;})!==module)await writeFile(file,module);
  const lockFile=join(root,'package-lock.json'),lock=JSON.parse(await readFile(lockFile,'utf8'));
  if(lock.version!==version||lock.packages[''].version!==version){

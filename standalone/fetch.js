@@ -1,5 +1,8 @@
 // Serialized into the sandbox with closures supplied by the existing bridge.
 export function createProxyFetch(absolute,nativeFetch,request,pageOrigin=()=>new URL(absolute('')).origin,report){
+ // Native fetch reads the Request's internal URL, even if a page defines
+ // an own url getter. Use that same identity for routing and policy.
+ const requestURL=Object.getOwnPropertyDescriptor(Request.prototype,'url').get;
  // The host has already filtered the bytes and headers. Native body consumption
  // and teeing remain intact when decorating a newly created or cloned response.
  function expose(response,metadata){
@@ -44,7 +47,7 @@ export function createProxyFetch(absolute,nativeFetch,request,pageOrigin=()=>new
  }
  return async function proxyFetch(input,options={}){
   const isRequest=input instanceof Request;
-  const url=absolute(isRequest?input.url:String(input));
+  const url=absolute(isRequest?requestURL.call(input):String(input));
   if(/^(data:|blob:)/.test(url))return nativeFetch(input,options);
   const original=new Request(isRequest?input:url,options);
   const method=original.method,signal=original.signal;signal.throwIfAborted();
@@ -53,7 +56,7 @@ export function createProxyFetch(absolute,nativeFetch,request,pageOrigin=()=>new
   signal.throwIfAborted();
   const opaque=['opaque','opaqueredirect'].includes(result.type)?result.type:original.redirect==='manual'&&[301,302,303,307,308].includes(result.status)?'opaqueredirect':original.mode==='no-cors'&&new URL(result.url).origin!==pageOrigin()?'opaque':null;
   const type=opaque||(new URL(result.url).origin===pageOrigin()?'basic':'cors');
-  const response=new Response(opaque||method==='HEAD'||[204,205,304].includes(result.status)?null:result.bytes,{status:opaque?200:result.status,statusText:opaque?'':result.statusText,headers:opaque?[]:result.headers});
+  const response=new Response(opaque||method==='HEAD'||[204,205,304].includes(result.status)?null:(result.stream?result.stream.pipeThrough(new TransformStream(),{signal}):result.bytes),{status:opaque?200:result.status,statusText:opaque?'':result.statusText,headers:opaque?[]:result.headers});
   return expose(response,{type,url:opaque?'':result.url,redirected:!opaque&&(result.redirected??result.url!==url)});
  };
 }

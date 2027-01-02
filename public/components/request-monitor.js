@@ -59,7 +59,6 @@ export class RequestMonitor {
     const panel = this.panel = document.createElement('section');
     panel.id = 'request-monitor';
     panel.className = 'request-monitor';
-    panel.setAttribute('data-scroll-area', '');
     panel.hidden = true;
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-labelledby', 'request-monitor-title');
@@ -72,15 +71,10 @@ export class RequestMonitor {
     const panel = this.panel;
     panel.innerHTML = `
       <header><h2 id="request-monitor-title">Request Activity</h2><button type="button" class="icon-button" aria-label="Close Request Activity">${icon('close')}</button></header>
-      <div class="request-monitor-content" data-scroll-area><dl class="request-summary">${fields.map(([key, label, state]) => `<div data-state="${state}"><dt>${label}</dt><dd data-count="${key}"></dd></div>`).join('')}</dl>
-      <details data-request-scheduler hidden><summary>Request scheduling</summary><p class="control-note" data-scheduler-summary></p><ul data-scheduler-samples></ul></details>
+      <div class="request-monitor-content" data-scroll-area tabindex="0" aria-label="Request details"><dl class="request-summary">${fields.map(([key, label, state]) => `<div data-state="${state}"><dt>${label}</dt><dd data-count="${key}"></dd></div>`).join('')}</dl>
       <h3>Recent script responses · current tab</h3>
       <p class="request-monitor-empty"></p>
-      <ol class="request-responses" data-scroll-area aria-label="Recent script responses"></ol></div>`;
-    this.schedulerDetails = panel.querySelector('[data-request-scheduler]');
-    this.schedulerSummary = panel.querySelector('[data-scheduler-summary]');
-    this.schedulerSamples = panel.querySelector('[data-scheduler-samples]');
-    this.schedulerDetails.ontoggle = () => {if(this.schedulerDetails.open)this.refreshSoon(0);};
+      <ol class="request-responses" aria-label="Recent script responses"></ol></div>`;
     this.closeButton = panel.querySelector('button');
     this.list = panel.querySelector('ol');
     this.empty = panel.querySelector('.request-monitor-empty');
@@ -115,7 +109,6 @@ export class RequestMonitor {
     this.refreshTimer = null;
     this.session = null;
     this.resourceFailures = null;
-    this.schedulerDetails.hidden = true;
     const animation=hide(this.panel,'menu',true);
     this.button.setAttribute('aria-expanded', 'false');
     const finish=()=>{
@@ -171,7 +164,6 @@ export class RequestMonitor {
     try {
       const snapshot = await this.readSnapshot();
       if (session !== this.session || scope !== this.scope) return;
-      this.renderScheduler(snapshot?.scheduler);
       this.resourceFailures = snapshot?.transportTimings?.resourceFailures;
       this.renderCounts();
       const available = Array.isArray(snapshot?.scriptResponses);
@@ -179,7 +171,6 @@ export class RequestMonitor {
       this.renderResponses(responses, available ? 'No recent script responses.' : 'Script response details are unavailable.');
     } catch {
       if (session === this.session && scope === this.scope) {
-        this.renderScheduler(null);
         this.resourceFailures = null;
         this.renderCounts();
         this.renderResponses([], 'Request diagnostics are unavailable.');
@@ -188,27 +179,6 @@ export class RequestMonitor {
       this.inFlight = false;
       if (this.session?.refreshNeeded) this.refreshSoon();
     }
-  }
-
-  renderScheduler(info) {
-    this.schedulerDetails.hidden = !info;
-    if (!info || !this.schedulerDetails.open) return;
-    const ms = value => Number.isFinite(value) ? Math.round(value) + ' ms' : '—';
-    const summary = [
-      (info.adaptive ? 'Adaptive' : 'Fixed') + ' · ' + info.limit + ' slots · ceiling ' + info.maximum,
-      'Queued in selected tab ' + info.foreground + ' · other ' + info.background,
-      'Waiting for origin capacity ' + info.originBlocked + ' · waiting for relay ' + info.waitingForRelay,
-      'Queue wait (mean / median / p95) ' + [info.meanWait, info.p50Wait, info.p95Wait].map(ms).join(' / '),
-      'Failures ' + info.failures + ' · timeouts ' + info.timeouts,
-    ].join('. ');
-    if(this.schedulerSummary.textContent !== summary)this.schedulerSummary.textContent = summary;
-    const labels = info.samples.map(s => s.priority + ' · queue ' + ms(s.queuedMs) + ' · headers ' + ms(s.headersMs) + ' · body ' + ms(s.bodyMs));
-    const signature = JSON.stringify(labels);
-    if (signature === this.sampleSignature) return;
-    this.sampleSignature = signature;
-    this.schedulerSamples.replaceChildren(...labels.map(label => {
-      const item = document.createElement('li'); item.textContent = label; return item;
-    }));
   }
 
   renderResponses(responses, message = '') {

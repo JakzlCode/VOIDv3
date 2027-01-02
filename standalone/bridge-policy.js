@@ -1,8 +1,8 @@
 import { validMenuPoint } from './context-menu.js';
 // Website frames can request web operations, never host management or transport tuning.
 export const MAX_PENDING_REQUESTS=2048;
-const requestTypes=new Set(['fetch','resource','css','srcset','script','module','socket-open']);
-const messages=new Set([...requestTypes,'audio-state','ready','visible','loaded','scrolling-installed','cancel-request','socket-send','socket-close','favicon','script-diagnostic','cookie','storage','navigate','reload','history','traverse','title','performance','shortcut','context-menu','context-menu-position','context-menu-dismiss']);
+const requestTypes=new Set(['fetch','resource','css','srcset','script','module','worker','socket-open']);
+const messages=new Set([...requestTypes,'console-entry','audio-state','ready','visible','loaded','scrolling-installed','cancel-request','socket-send','socket-close','favicon','script-diagnostic','cookie','storage','navigate','reload','history','traverse','title','performance','shortcut','context-menu','context-menu-position','context-menu-dismiss']);
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
 const text=(v,max=65536)=>typeof v==='string'&&v.length<=max;
 export const requestId=value=>Number.isSafeInteger(value)&&value>0;
@@ -26,6 +26,7 @@ export function pageMessage(raw){
  requireValue(object(raw)&&text(raw.type,32)&&messages.has(raw.type));const m={...raw};
  if(requestTypes.has(m.type))requireValue(requestId(m.requestId));else requireValue(m.requestId===undefined);
  if(['fetch','resource','socket-open','navigate','history'].includes(m.type))requireValue(text(m.url));
+ if(m.type==='worker')requireValue((m.importOnly===undefined||m.importOnly===true&&m.module===false&&m.credentials==='omit')&&text(m.url)&&typeof m.module==='boolean'&&['omit','same-origin'].includes(m.credentials));
  if(m.type==='fetch')m.options=requestOptions(m.options);
  if(m.type==='navigate')m.options=requestOptions(m.options,true);
  if(m.type==='resource'){
@@ -54,6 +55,7 @@ export function pageMessage(raw){
  }
  if(m.type==='traverse')requireValue(Number.isSafeInteger(m.delta));
  if(m.type==='history'){requireValue(['push','replace'].includes(m.action));requireValue(boundedState(m.state));}
+ if(m.type==='console-entry')requireValue(text(m.message,8192)&&['Info','Debug','Warn','Err'].includes(m.level)&&Object.keys(m).every(k=>['voidPage','type','message','level'].includes(k)));
  if(m.type==='script-diagnostic')requireValue((m.url===undefined||text(m.url))&&(m.line===undefined||Number.isSafeInteger(m.line)));
  if(m.type==='performance'){requireValue(object(m.page));m.page=Object.fromEntries(['loadTime','fcp','resources'].map(k=>[k,Number.isFinite(m.page[k])&&m.page[k]>=0?m.page[k]:null]));}
  return m;

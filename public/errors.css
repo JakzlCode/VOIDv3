@@ -12,7 +12,8 @@
 :where(:root:not([data-focus-input=pointer])) .error-info:focus-visible{outline:1px solid var(--focus-ink);outline-offset:-2px}
 .error-info svg{width:14px;height:14px;flex:none}
 .error-content>.error-info{font-size:calc(var(--font-size) - 2px)}
-.error-response{margin-top:15px;font-size:calc(var(--font-size) - 2px);color:var(--muted);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.error-response{display:block;margin:15px auto 0;font-size:calc(var(--font-size) - 2px);color:var(--muted);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.error-response+.error-response{margin-top:8px}
 .error-tooltip,.error-tooltip[popover]{position:fixed;inset:auto;z-index:110;margin:0;padding:12px 14px;width:330px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;border:1px solid var(--border);border-radius:var(--menu-radius);background:var(--surface);color:var(--text);box-shadow:0 8px 28px #0003;font:calc(var(--font-size) - 1px)/1.55 var(--effective-ui);overflow-wrap:anywhere}
 .error-tooltip::backdrop{display:none}
 .error-tooltip strong{display:block;font-weight:600}

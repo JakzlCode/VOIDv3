@@ -15,6 +15,7 @@ export const sliders = [
   {key:'menuRadius',label:'Menu roundness',min:0,max:24,step:1,default:12,unit:'px'},
   {key:'animationSpeed',label:'Animation speed',min:0,max:150,step:10,default:90,unit:'%'},
   {key:'blurIntensity',label:'Blur Intensity',min:1,max:20,step:1,default:4,unit:'px',group:'popups',displayDefaultValue:true},
+  {key:'holidayIntensity',label:'Snowfall Intensity',min:0,max:100,step:5,default:45,unit:'%',group:'christmas'},
   elasticitySlider,
   bouncebackSlider,
 ];

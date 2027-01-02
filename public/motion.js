@@ -7,15 +7,15 @@ export const reducedMotion=()=>document.documentElement.dataset.motion==='off'||
 export function motionDuration(kind='menu',style){
  if(reducedMotion())return 0;
  style??=getComputedStyle(document.documentElement);
- const token=({hover:'fast',menu:'normal',popup:'slow',panel:'slow',theme:'slow'})[kind]||'normal';
- const value=style.getPropertyValue(`--motion-${token}`).trim()||({fast:'120ms',normal:'200ms',slow:'300ms'})[token];
+ const token=({hover:'fast',menu:'normal',popover:'popover',dialog:'dialog',popup:'slow',panel:'slow',theme:'slow'})[kind]||'normal';
+ const value=style.getPropertyValue(`--motion-${token}`).trim()||({fast:'120ms',normal:'200ms',slow:'300ms',popover:'145ms',dialog:'220ms'})[token];
  return parseFloat(value)*(value.endsWith('ms')?1:1000)*Number(style.getPropertyValue('--speed')||1);
 }
 export const motionEasing=(style=getComputedStyle(document.documentElement))=>style.getPropertyValue('--motion-ease').trim()||'cubic-bezier(0.2, 0.8, 0.2, 1)';
-function motionTiming(element,kind){
+function motionTiming(element,kind,popup=false){
  if(!element.animate||reducedMotion())return {duration:0};
  const style=getComputedStyle(document.documentElement);
- return {duration:motionDuration(kind,style),easing:motionEasing(style)};
+ return {duration:motionDuration(popup?(kind==='menu'?'popover':'dialog'):kind,style),easing:popup?style.getPropertyValue('--popup-ease').trim()||'ease-in-out':motionEasing(style)};
 }
 export function animateMotion(element,frames,kind='menu',timing){
  const previous=running.get(element);previous?.cancel();
@@ -25,6 +25,24 @@ export function animateMotion(element,frames,kind='menu',timing){
  const clear=()=>{if(running.get(element)===animation)running.delete(element);};animation.finished.then(clear,clear);
  return animation;
 }
+const resting={opacity:1,transform:'none'};
+const menuStart={opacity:0,transform:'translateY(4px)'};
+const dialogStart={opacity:0,transform:'translateY(5px) scale(.99)'};
+function popIn(element,start,kind){
+ const timing=motionTiming(element,kind,true);
+ const current=running.get(element);
+ if(current&&timing.duration&&current.playbackRate<0){current.reverse();return current;}
+ return animateMotion(element,[start,resting],kind,timing);
+}
+function popOut(element,start,kind){
+ const timing=motionTiming(element,kind,true);
+ const current=running.get(element);
+ if(current&&timing.duration&&current.playbackRate>0&&current.playState==='running'){
+  current.reverse();return current;
+ }
+ return animateMotion(element,[resting,start],kind,timing);
+}
+export const enterPopup=(element,kind='menu')=>popIn(element,menuStart,kind);
 export function enter(element,kind='menu'){
  if(!element)return;
  const previous=running.get(element),style=previous?getComputedStyle(element):null;
@@ -38,14 +56,14 @@ export function fade(element,kind='menu'){
 export function show(element,kind='menu',fadeOnly=false){
  const wasHidden=element.hidden,wasClosing=element.dataset.motionClosing==='true';
  element.hidden=false;element.inert=false;element.removeAttribute('aria-hidden');delete element.dataset.motionClosing;
- if(wasHidden||wasClosing)(fadeOnly?fade:enter)(element,kind);
+ if(wasHidden||wasClosing)popIn(element,fadeOnly?{opacity:0}:menuStart,kind);
 }
 function exit(element,remove,kind,fadeOnly=false){
  if(!element||element.dataset.motionClosing==='true'||element.hidden)return;
- const style=getComputedStyle(element),from={opacity:style.opacity,transform:style.transform},timing=motionTiming(element,kind);
+
  element.dataset.motionClosing='true';element.inert=true;element.setAttribute('aria-hidden','true');
  if(remove){element.removeAttribute('role');element.removeAttribute('id');element.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));}
- const animation=animateMotion(element,fadeOnly?[{opacity:from.opacity},{opacity:0}]:[from,{opacity:0,transform:'translateY(4px)'}],kind,timing);
+ const animation=popOut(element,fadeOnly?{opacity:0}:menuStart,kind);
  const finish=()=>{if(element.dataset.motionClosing!=='true')return;if(remove)element.remove();else element.hidden=true;};
  if(animation)animation.finished.then(finish,()=>{});else finish();return animation;
 }
@@ -56,17 +74,17 @@ export function animateDialog(dialog){
  for(const method of ['show','showModal']){
   if(typeof dialog[method]!=='function')continue;
   const open=dialog[method].bind(dialog);
-  dialog[method]=()=>{if(method==='showModal')rememberModalOwner(dialog);open();holdPopupSize(dialog);};
+  dialog[method]=()=>{if(method==='showModal')rememberModalOwner(dialog);open();holdPopupSize(dialog);popIn(dialog,dialogStart,'popup');};
  }
  dialog.addEventListener('close',()=>{releasePopupSize(dialog);closing=false;dialog.inert=false;delete dialog.dataset.motionClosing;});
  dialog.close=value=>{
   if(closing||!dialog.open)return;closing=true;
-  const style=getComputedStyle(dialog),from={opacity:style.opacity,transform:style.transform},timing=motionTiming(dialog,'popup');
+
   dialog.returnValue=value===undefined?'':String(value);
   dialog.dataset.motionClosing='true';dialog.inert=true;
   // Consumers may commit the result now while the visual exit completes.
   dialog.dispatchEvent(new CustomEvent('void-dialog-close',{detail:dialog.returnValue}));
-  const animation=animateMotion(dialog,[from,{opacity:0,transform:'translateY(5px) scale(.99)'}],'popup',timing);
+  const animation=popOut(dialog,dialogStart,'popup');
   if(animation)animation.finished.then(()=>close(value),()=>close(value));else close(value);
  };
  dialog.addEventListener('cancel',event=>{event.preventDefault();dialog.close('cancel');});

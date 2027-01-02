@@ -10,7 +10,7 @@ import { searchEngines,searchUrl } from '../public/search.js';
 test('legacy preferences migrate without changing appearance or restoration',()=>{
   const settings=migrateSettings({restoreTabs:true,newWindowTabs:false},{theme:'midnight',logo:'auto',accent:'#70bba0',font:'mono',motion:false},true);
   assert.equal(settings.startup,'restore');assert.equal(settings.saveSession,true);assert.equal(settings.newWindowTabs,false);
-  assert.deepEqual(settings.appearance,{popupBlur:true,theme:'midnight',logo:'auto',accent:'#70bba0',font:'jetbrains',addressFont:'jetbrains',...defaultTokens(),...scrollingDefaults,pageScrollbarsConfigured:false,pageScrollbarsReviewNeeded:false,motion:false,animationSpeed:0,lastAnimationSpeed:90,customAccent:null,customAccents:[]});
+  assert.deepEqual(settings.appearance,{holidayMode:false,pressFeedback:'highlight',popupBlur:true,theme:'midnight',logo:'auto',accent:'#70bba0',font:'jetbrains',addressFont:'jetbrains',...defaultTokens(),...scrollingDefaults,pageScrollbarsConfigured:false,pageScrollbarsReviewNeeded:false,motion:false,animationSpeed:0,lastAnimationSpeed:90,customAccent:null,customAccents:[]});
   assert.equal(migrateSettings({}, {font:'system'}).appearance.font,'sf');
   assert.equal(internalRoute('void://appearance'),'void://settings/appearance');assert.equal(internalRoute('void://credits'),'void://settings/about');
 });

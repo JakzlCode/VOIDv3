@@ -17,14 +17,21 @@ test('changelog uses the application version and includes the full recorded time
  }
 });
 
-test('timeline keeps every entry and adds a unique, consecutive display version',()=>{
+test('timeline uses verified development versions and preserves the earlier entry sequence',()=>{
  const html=changelogMarkup();
- const labels=[...html.matchAll(/Entry (\d+) · v1\.(\d+)\.(\d+)<\/strong>/g)].map(match=>match.slice(1).map(Number));
- assert.deepEqual(labels.map(([entry])=>entry),changelogHistory.map((_,index)=>changelogHistory.length-index));
- assert.deepEqual(labels.at(-1),[1,0,0]);
- assert.equal(labels[0][1],4);
- assert(labels.some(([entry,minor,patch])=>entry===17&&minor===2&&patch===10));
- const milestones=labels.toReversed().filter(([, ,patch])=>patch===0).map(([entry])=>changelogHistory.at(-entry).title);
+ const labels=[...html.matchAll(/Entry (\d+) · (v1\.\d+\.\d+(?:-(?:stage|rc\.)[^<]+)?)<\/strong>/g)];
+ assert.deepEqual(labels.map(([,number])=>Number(number)),changelogHistory.map((_,index)=>changelogHistory.length-index));
+ const development=labels.filter(([, ,version])=>version.includes('-')).map(([, ,version])=>version);
+ assert.deepEqual(development,changelogHistory.filter(entry=>entry.version?.includes('-')).map(entry=>'v'+entry.version));
+ assert.equal(development[0].split('-')[0],'v'+VERSION);
+ assert.equal(changelogHistory[0].version,VERSION);assert(!html.includes('Upcoming v'));
+ assert.doesNotMatch(html,/v1\.4\.1[12]\b/);
+ const historical=labels.slice(1).filter(([, ,version])=>!version.includes('-'))
+   .map(([,number,version])=>[Number(number),...version.slice(3).split('.').map(Number)]);
+ assert.deepEqual(historical.at(-1),[1,0,0]);
+ assert.equal(historical[0][1],4);
+ assert(historical.some(([entry,minor,patch])=>entry===17&&minor===2&&patch===10));
+ const milestones=historical.toReversed().filter(([, ,patch])=>patch===0).map(([entry])=>changelogHistory.at(-entry).title);
  assert.deepEqual(milestones,[
   'Earliest recorded hosted browser build',
   'Standalone edition',
@@ -32,12 +39,14 @@ test('timeline keeps every entry and adds a unique, consecutive display version'
   'Stage 6 website compatibility',
   'Tabs, navigation and appearance refinement',
  ]);
- for(let i=1;i<labels.length;i++){
-  const [,minor,patch]=labels[i-1], [,previousMinor,previousPatch]=labels[i];
+ for(let i=1;i<historical.length;i++){
+  const [,minor,patch]=historical[i-1], [,previousMinor,previousPatch]=historical[i];
   assert(minor===previousMinor&&patch===previousPatch+1||minor===previousMinor+1&&patch===0);
  }
  for(const entry of changelogHistory.filter(entry=>entry.version)){
-  assert(['Recorded release','Verified build'].includes(entry.kind));
+  if(entry.kind==='Development build')assert.match(entry.version,/^\d+\.\d+\.\d+-stage\d+\.\d+$/);
+  else if(entry.kind==='Release candidate')assert.match(entry.version,/^\d+\.\d+\.\d+-rc\.[1-9]\d*$/);
+  else assert(['Recorded release','Verified build'].includes(entry.kind));
   assert(html.includes('Verified application version v'+entry.version));
  }
 });

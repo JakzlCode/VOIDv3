@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {build} from 'esbuild';
-const b=await build({stdin:{contents:(await readFile(new URL('../standalone/transport.js',import.meta.url),'utf8')).replace("import {libcurl} from 'libcurl.js/bundled';",'const libcurl={};'),resolveDir:new URL('../standalone',import.meta.url).pathname},bundle:true,platform:'node',format:'esm',write:false});
-export const {Transport,relayEndpoints}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text+'\n//# sourceURL=void-stage1-fixture.mjs').toString('base64'));
+const b=await build({stdin:{contents:(await readFile(new URL('../standalone/transport.js',import.meta.url),'utf8')).replace("import {libcurl} from 'libcurl.js/bundled';",'const libcurl={};')+"\nexport {historyLog} from '../public/diagnostics.js';",resolveDir:new URL('../standalone',import.meta.url).pathname},bundle:true,platform:'node',format:'esm',write:false});
+export const {Transport,relayEndpoints,historyLog}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text+'\n//# sourceURL=void-stage1-fixture.mjs').toString('base64'));
 export const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return{promise,resolve,reject};};
 export const curlError=code=>new Error(`Request failed with error code ${code}: fixture`);

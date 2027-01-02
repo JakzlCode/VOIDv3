@@ -10,10 +10,165 @@ const seriesStarts=[
  27, // Tabs, navigation and appearance overhaul
 ];
 export function changelogVersionLabel(entry){
+ const version=changelogHistory.at(-entry)?.version;
+ if(version==="1.5.0")return "v"+version;
+ if(version && /-(?:stage|rc\.)/.test(version))return `v${version}`;
  const minor=seriesStarts.findLastIndex(start=>entry>=start);
  return `v1.${minor}.${entry-seriesStarts[minor]}`;
 }
+export const upcomingRelease={
+ version:'1.5',
+ changes:[
+  "Wisp Only remains the default for HTTP and WebSockets. Experimental Bare v3 handles HTTP requests through a compatible server you authorize. Hybrid can share eligible requests with Bare once configured. No public Bare servers are bundled. Bare operators can read HTTPS content and credentials.",
+  "Manage both relay types in Advanced. Import CSV, JSON, Markdown or text lists, review duplicates and provider claims, export your list and test enabled servers. New imports start disabled. Automatic selection tracks latency, health and cooldowns. Manual selection respects your preferred route.",
+  "Adaptive scheduling shares capacity across tabs and document queues while prioritizing visible work. Connection limits, retry delays and session affinity protect busy servers and keep related requests together. Failed POSTs are not automatically replayed across relays.",
+  "Stable builds check for signed updates asynchronously. VOID III verifies the release channel, version, increasing build revision, immutable download address, size and SHA-256 before installation. New builds can share a public version. Rollback and conflicting revisions are rejected.",
+  "Review signed changes since installation, including skipped releases and same-version fixes. Skip leaves a reminder. Track download progress, export a password-protected recovery backup and choose a download or permission-based file replacement. Migration preserves preferences and supports restoring imported fonts.",
+  "The resizable Logs sidebar adds severity and stream filters, search, selectable entries, follow and retention controls. Large exports include all retained entries by default and run in batches. Developer Mode adds transport inspection, verbose events and Copy Error Summary with redacted diagnostics.",
+  "Logs separate HTTPS checks from icon requests, treat missing icons as informational and show queue, execution and response times. Error pages link to grouped diagnostics. Large binary downloads can continue while data arrives, subject to inactivity and total time limits.",
+  "Quick Access settings work across sections. Search recognizes aliases and minor spelling mistakes. Shared dropdowns support keyboard feedback. Highlight and Scale cover the same controls. Popup blur, dismissal, address highlighting, tab icons and collapsed sidebar close controls were refined.",
+  "Drop links on tabs or the address field, choose DuckDuckGo HTML and open the project from the footer. Optional December Christmas Mode adds full-window snowfall with gradual density changes. It respects Reduce Motion and can be previewed year-round in Developer Mode.",
+  "Async scripts can finish independently. Inline startup, original script and stylesheet paths, relative URLs, script-loaded fonts and isolated router frames work on more sites. Worker startup supports same-origin classic dependencies and single-import Blob launchers, with clearer failures for stalled loads.",
+  "Same-document navigation and history preserve more site state. EventSource, incremental text XHR, streamed POST responses, WebSocket subprotocols and frame ordering improved. Complete bodyless HEAD responses are accepted while truncated downloads still fail.",
+  "Media requests retain binary range data and stream progressively. YouTube player startup can read inline page data and process incremental UMP streams. Site verification, protected content and browser codec requirements still apply. Playback is not guaranteed.",
+  "Cancelled streams release queued work and ignore callbacks for retired WebAssembly handles. Hybrid Retry rechecks Wisp after transport failures. Stalled streams time out without discarding transfers still making progress.",
+  "The standalone file shares font, logo and transport data with its downloadable source archive. Compressing the WebAssembly transport and reconstructing source on demand reduces file size. Combined script analysis, bounded resource reuse and deferred Logs work reduce repeated processing."
+],
+};
 export const changelogHistory=[
+ {title:'VOID III v1.5.0',kind:'Recorded release',version:'1.5.0',date:'2027-01-02',changes:upcomingRelease.changes,sources:['docs/v1.5-notes.md']},
+ {
+  title:'Release notes and contributors',kind:'Release candidate',version:'1.5.0-rc.5',date:'2026-12-28',
+  changes:['Consolidated the v1.5 changes and clarified relay requirements, contributor roles and the roadmap.'],
+  sources:['docs/v1.5-release.md'],
+ },
+ {
+  title:'Bare v3 server review',kind:'Release candidate',version:'1.5.0-rc.4',date:'2026-12-27',
+  changes:['Prepared opt-in Bare v3 presets and clarified relay privacy. No public Bare servers qualified for inclusion. Wisp Only remains the default.'],
+  sources:['tests/bare-presets.test.mjs'],
+ },
+ {
+  title:'Production updater readiness',kind:'Release candidate',version:'1.5.0-rc.3',date:'2026-12-27',
+  changes:['Pinned the release verification key, separated stable update checks from development builds and prepared immutable downloads.'],
+  sources:['tests/production-update.test.mjs'],
+ },
+ {
+  title:'Updater review and build identity',kind:'Release candidate',version:'1.5.0-rc.2',date:'2026-12-26',
+  changes:['Review signed changes since installation, including skipped versions. Updated the reminder and installation layout and protected same-version updates with signed build revisions.'],
+  sources:['tests/updater.test.mjs','docs/v1.5-release.md'],
+ },
+ {
+  title:'Release candidate and stability review',kind:'Release candidate',version:'1.5.0-rc.1',date:'2026-12-26',
+  changes:['Preserved prerelease version labels in the changelog for the v1.5 release candidate. Production updates remain disabled.'],
+  sources:['docs/v1.5-release.md','tests/changelog-window.test.mjs'],
+ },
+ {
+  title:'Website routing, diagnostics and request scheduling',kind:'Development build',version:'1.5.0-stage8.2',date:'2026-12-25',
+  changes:['Handled complete HEAD responses that advertise a GET body length without accepting truncated GETs.',
+   'Routed script-loaded website fonts through the existing fetch checks and corrected Bare DELETE body framing.',
+   'Preserved location fields when websites copy routes. Separated document scheduling lanes and clarified offline recovery logs.',
+   'Defaulted exports to all retained events and batched large reports. Centered the loading ring inside its tab icon slot.'],
+  sources:['docs/v1.5-release.md','tests/v15-stage82.test.mjs'],
+ },
+ {
+  title:'Streaming cancellation and connection recovery',kind:'Development build',version:'1.5.0-stage8.1',date:'2026-12-24',
+  changes:['Guarded late media callbacks and released cancelled transfer bookkeeping. Hybrid Retry checks a cooling Wisp connection without replaying submissions.'],sources:['docs/v1.5-release.md','tests/libcurl-lifecycle.test.mjs','tests/hybrid.test.mjs'],
+ },
+ {
+  title:'Smaller offline package and lower runtime overhead',kind:'Development build',version:'1.5.0-stage7.1',date:'2026-12-24',
+  changes:[
+   'Shared embedded fonts, logos and transport bytes with the offline source download. Compressed the pinned transport binary without changing it.',
+   'Deferred hidden Logs controls and search indexing, combined module analysis and rewriting, and reduced repeated stylesheet work.',
+   'Applied document cache freshness limits and reduced cache budgets on memory-constrained devices.',
+  ],sources:['docs/v1.5-release.md','tests/v15-stage71.test.mjs'],
+ },
+ {
+  title:'YouTube player startup and media diagnostics',kind:'Development build',version:'1.5.0-stage6.4',date:'2026-12-24',
+  changes:[
+   'Kept local Request objects on their native route and isolated YouTube player state within the active website document.',
+   'Added incremental delivery for UMP media responses and clearer diagnostics for unavailable playback, sign-in, network and decoder failures.',
+  ],sources:['docs/v1.5-release.md','tests/v15-stage64.test.mjs'],
+ },
+ {
+  title:'Page startup, worker launchers and error reports',kind:'Development build',version:'1.5.0-stage6.3',date:'2026-12-22',
+  changes:[
+   'Relative URLs using the internal document address now resolve against the active website, preventing repeated chat exceptions.',
+   'Routers that probe an inaccessible blank helper frame can fall back to local history. Classic Blob workers can load a single literal HTTPS import subject to response checks. Their public HTTPS asset requests, including POST-based media segments, use the page fetch policy.',
+   'Repeated website errors are grouped briefly. Developer Mode places Open Logs below the website response control and ordinary mode omits it.',
+  ],sources:['docs/v1.5-release.md','tests/v15-stage63.test.mjs'],
+ },
+ {
+  title:'Script loaders and dedicated worker startup',kind:'Development build',version:'1.5.0-stage6.2',date:'2026-12-22',
+  changes:[
+   'Script loaders can match the original relative paths of document scripts and stylesheets while URL properties stay absolute.',
+   'Websites can detect unavailable Cache Storage and IndexedDB in isolated frames and choose their own fallback.',
+   'Dynamically inserted classic inline scripts that need no rewrite run synchronously.',
+   'Dedicated workers can load literal, top-level same-origin importScripts dependencies. Stalled worker and ordered script startup now signal failure.',
+  ],
+  sources:['docs/v1.5-release.md','tests/v15-stage62.test.mjs'],
+ },
+ {
+  title:'Website loading, streaming and worker compatibility',kind:'Development build',version:'1.5.0-stage6.1',date:'2026-12-21',
+  changes:[
+   'Classic async scripts load independently so slow or failed downloads no longer hold the entire page.',
+   'Streamed POST responses and text XHR progress arrive incrementally. Active media and event streams use inactivity timeouts.',
+   'Added same-origin dedicated workers, including static module dependencies, inside the website sandbox.',
+   'WebSockets report negotiated protocols, reject invalid offers and release stalled handshakes. Improved failure and navigation timing diagnostics.',
+  ],
+  sources:['docs/v1.5-release.md','tests/v15-compatibility.test.mjs'],
+ },
+ {
+  title:'Natural snowfall and gradual intensity changes',kind:'Development build',version:'1.5.0-stage5.4',date:'2026-12-21',
+  changes:['Removed cursor repulsion and the website pointer relay.','Increasing Snowfall Intensity introduces flakes above the window. Lowering it lets excess flakes exit below while existing flakes keep falling.','Choosing zero lets the field finish falling before the animation idles.'],
+  sources:['docs/v1.5-release.md','tests/holiday-refinements.test.mjs','tests/holiday-refinements-browser.mjs'],
+ },
+ {
+  title:'Christmas Mode and interactive snowfall',kind:'Development build',version:'1.5.0-stage5.3',date:'2026-12-20',
+  changes:['Replaced Holiday Mode with optional Christmas Mode, available in December or year-round in Developer Mode.','Removed the old seasonal decorations and picker while keeping saved enablement and snowfall intensity.','Added a soft cursor clearing to continuously falling snow and preserved the shared motion settings.'],
+  sources:['docs/v1.5-release.md','tests/holiday-refinements.test.mjs','tests/holiday-refinements-browser.mjs'],
+ },
+ {
+  title:'Holiday previews and window-wide snowfall',kind:'Development build',version:'1.5.0-stage5.2',date:'2026-12-20',
+  changes:['Added a Developer Mode holiday dropdown with an automatic date-based option.','Removed static Christmas snow and carried falling flakes across the full browser window without intercepting controls.','Kept snowfall positions stable across resize and cleaned up the canvas when changing seasons or disabling motion.'],
+  sources:['docs/v1.5-release.md','tests/holiday-refinements.test.mjs','tests/holiday-refinements-browser.mjs'],
+ },
+ {
+  title:'Holiday Mode, lightweight search and link drops',kind:'Verified build',version:'1.5.0-stage5.1',date:'2026-12-19',
+  changes:['Added optional Holiday Mode with four local-date schedules and adjustable, motion-aware effects.','Added DuckDuckGo HTML alongside modern DuckDuckGo.','Added the official GitHub shortcut to the footer and support for dropping web links on tabs or the address field.','Aligned Scale feedback with the border-box center and corrected the active-tab backdrop sizing.'],
+  sources:['docs/v1.5-release.md','tests/stage5-features.test.mjs'],
+ },
+ {
+  title:'Sidebar, diagnostics popups and Settings search refinements',kind:'Verified build',version:'1.5.0-stage4.6',date:'2026-12-19',
+  changes:['Centered collapsed tab icons independently of the inset close control.','Used the shared elastic scrollbar in Request Activity and related diagnostics panels.','Added a Developer Mode menu with an explicit leave action.','Ranked Settings results by titles, aliases and descriptions, with minor typo matching.','Centered all seven Logs filters and wrapped them into balanced rows when space is tight.'],
+  sources:['docs/v1.5-release.md','tests/settings-search.test.mjs','tests/focus-request-monitor-browser.mjs'],
+ },
+ {
+  title:'Address highlighting, press motion and collapsed tab controls',kind:'Verified build',version:'1.5.0-stage4.5',date:'2026-12-19',
+  changes:['Highlighted void:// using the same address styling as web protocols.','Centered Scale feedback on disclosure labels and shortened Scale transitions by 12.5%.','Moved collapsed vertical tab close controls to the top-right corner while keeping tab icons centered.'],
+  sources:['docs/v1.5-release.md','tests/ui-refinement.test.mjs'],
+ },
+ {
+  title:'Shared dropdown feedback and release grouping',kind:'Verified build',version:'1.5.0-stage4.4',date:'2026-12-18',
+  changes:['Fixed hover and keyboard feedback across shared dropdowns, including the Server List and Transport Mode. The Server List also shows its active filter.','Grouped v1.5 development changes under the upcoming release and preserved earlier history.'],
+  sources:['docs/v1.5-release.md','tests/changelog-window.test.mjs'],
+ },
+ {
+  title:'Subtle press feedback and independent request timings',kind:'Verified build',version:'1.5.0-stage4.3',
+  changes:['Unified the press targets for Highlight and Scale and reduced Scale to 98%.','Separated scheduler wait, execution and response delivery in Logs. Completed durations stay fixed in the sidebar, copied diagnostics and exports.'],
+  sources:['docs/v1.5-stage4.3-changelog.md','tests/request-log-timing.test.mjs'],
+ },
+ {
+  title:'Logs, retention and interaction refinements',kind:'Verified build',version:'1.5.0-stage4.2',date:'2026-12-18',
+  changes:[
+   'Balanced and color-coded the Logs toolbar and entries, with searchable, selectable redacted diagnostics and shared dropdowns.',
+   'Docked Logs and its surrounding controls with one continuous transition and added a bounded Jump to Latest.',
+   'Added Maximum Retained Logs from 1,000 to 100,000 or Unlimited, with actual retention, synchronized preferences and Quick Access.',
+   'Shortened popup animation durations and kept centered-dialog blur in step with the dialog.',
+   'Extended Highlight and Scale feedback across tabs, Logs and menu items, and centered tab titles and icons.',
+   'Removed Tab Preview and the redundant Inspect Request action. Request details remain available from their log entries.',
+  ],
+  sources:['docs/v1.5-stage4.2-changelog.md','tests/log-retention.test.mjs'],
+ },
  {
   title:'Inline font previews and consistent popup cancellation',kind:'Verified build',version:'1.4.10',
   changes:['Browse Google Fonts now renders visible samples in their own fonts and loads only the script ranges required for the preview.','Outside clicks consistently cancel dialogs and dismiss the topmost popup, including delete confirmations and warnings.','Reduced gaps around the tab icon controls and Tab Preview.'],

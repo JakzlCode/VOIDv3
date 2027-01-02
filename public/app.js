@@ -1,6 +1,8 @@
+import {defaultRelayConfig} from './relay-config.js';
 import {VERSION} from './version.js';
 import {arrangeContextMenu,menuAction} from './context-menu-settings.js';
 import {dismissTopPopover,initializePopupDismissal} from './components/popovers.js';
+import {bindLinkDrops} from './link-drop.js';
 import {positionTabFavicon} from './tab-favicon.js';
 import {showScrollingWarning} from './components/scrolling-warning.js';
 import {initializeFontSharing,releaseFonts} from './font-library.js';
@@ -8,8 +10,10 @@ import {SidebarController} from './sidebar.js';
 import {SettingsSync} from './appearance-sync.js';
 import {RequestStatus} from './request-status.js';
 import {RequestMonitor} from './components/request-monitor.js';
+import {initializePressFeedback} from './press-feedback.js';
 import {initializeFocusInput} from './focus-input.js';
-import {openLogs} from './components/logs.js';
+import {record,capture,historyLog,developer} from './diagnostics.js';
+import {openLogs,setupLogs} from './components/logs.js';
 import {editBookmark} from './components/bookmark-editor.js';
 import {AddressTools,openPageBookmark} from './address-tools.js';
 import {changeTabAudio} from './tab-audio.js';
@@ -53,6 +57,7 @@ import { storage } from './persistence.js';
 
 const $=selector=>document.querySelector(selector);
 initializeFocusInput();
+initializePressFeedback();
 applyAppearance();paintIcons();$('[data-version]').textContent='v'+VERSION;
 watchTabColorScheme();
 const restoreBlank=globalThis.__VOID_RESTORE_OPEN_TABS__===true,launchInBlank=settings.autoOpenBlank;
@@ -100,15 +105,21 @@ function openHome(){addressEditor.editing=false;navigation.home();}
 function proxyInfo(){const states={CONNECTED:'Ready',CONNECTING:'Connecting',DEGRADED:'Checking connection',RECOVERING:'Reconnecting',DISCONNECTED:'Disconnected',UNAVAILABLE:'Unavailable'};return {...metadata,applicationVersion:VERSION,status:states[connectionState]||(startupError?'Unavailable':proxy?.ready?'Ready':'Connecting'),relays:proxy?.relaySnapshot?.(),canDiagnose:!!proxy&&(proxy.ready||!!proxy.host),lastError,lastFailure,testing,testResult};}
 function initializeSettings(){
   settingsView=new SettingsView($('#internal-page'),{section:section=>{tabs.active.url=`void://settings/${section}`;updateSettings({lastSettingsSection:section});render();},searchEngine:chooseSearch,toast,
-    dataAction,proxyInfo,relayAction:async(action,value)=>{if(!proxy?.manageRelays)throw new Error('Wisp management is available in the standalone application.');const snapshot=await proxy.manageRelays(action,value);if(JSON.stringify(settings.relays)!==JSON.stringify(snapshot.config))updateSettings({relays:snapshot.config});settingsView?.updateDiagnostics();return snapshot;},bookmarks,bookmarkOpen:openBookmark,diagnose:()=>{if(!proxyInfo().canDiagnose||testing)return;testing=true;testResult='';settingsView?.updateDiagnostics();proxy.send('diagnostic');}});
+    dataAction,proxyInfo,relayAction:async(action,value)=>{if(!proxy?.manageRelays)throw new Error('Wisp management is available in the standalone application.');if(action==='restore-servers'){
+     const defaults=defaultRelayConfig();
+     proxy.configureTransport({transport:{mode:'wisp'},relays:defaults,scheduling:settings.requestScheduling,restore:true});
+     updateSettings({relays:defaults,transport:{mode:'wisp'}});return proxy.relaySnapshot();
+    }
+    const snapshot=await proxy.manageRelays(action,value);if(JSON.stringify(settings.relays)!==JSON.stringify(snapshot.config))updateSettings({relays:snapshot.config});settingsView?.updateDiagnostics();return snapshot;},bookmarks,bookmarkOpen:openBookmark,diagnose:()=>{if(!proxyInfo().canDiagnose||testing)return;testing=true;testResult='';settingsView?.updateDiagnostics();proxy.send('diagnostic');}});
 }
 const tabStripState=new TabStripState();
 function render(){
+  historyLog.changed?.();
   syncExitConfirmation();
   if(websiteMenu&&!websiteMenu.current())websiteMenu.close(false);
   const active=tabs.active;fullscreen.sync(active);for(const listener of audioListeners)listener();active.url=internalRoute(active.url);
   if(tabStripState.changed(tabs.tabs,active.id)){
-  const markup=tabs.tabs.map(tab=>`<div class="tab-row ${tab.id===active.id?'active':''}" data-tab-id="${tab.id}"><button class="tab-select" role="tab" aria-label="${escapeHtml(tab.title)}" id="tab-${tab.id}" aria-selected="${tab.id===active.id}" aria-controls="viewport" tabindex="${tab.id===active.id?0:-1}" data-select-tab="${tab.id}"><span class="tab-glyph ${tab.loading?'loading':''}">${isInternal(tab.url)?icon(isSettings(tab.url)?'settings':'home'):tab.faviconOrigin===siteOrigin(tab.url)&&safeSiteIcon(tab.favicon)?`<img class="site-favicon" draggable="false" src="${tab.favicon}" width="16" height="16" alt="">`:icon('globe')}</span><span class="tab-text" title="${escapeHtml(tab.title)}">${escapeHtml(tab.title)}</span></button><button class="tab-audio" data-audio-tab="${tab.id}" aria-label="${tab.audio.muted?'Unmute':'Mute'} ${escapeHtml(tab.title)}" aria-pressed="${tab.audio.muted}" ${!tab.audioActive&&!tab.audio.muted&&tab.audio.volume===100?'hidden':''}>${icon(tab.audio.muted||tab.audio.volume===0?'muted':'speaker')}</button><button class="tab-close" data-close-tab="${tab.id}" aria-label="Close ${escapeHtml(tab.title)}" title="Close tab">${icon('close')}</button></div>`).join('');
+  const markup=tabs.tabs.map(tab=>`<div class="tab-row ${tab.id===active.id?'active':''}" data-tab-id="${tab.id}"><button class="tab-select" role="tab" aria-label="${escapeHtml(tab.title)}" id="tab-${tab.id}" aria-selected="${tab.id===active.id}" aria-controls="viewport" tabindex="${tab.id===active.id?0:-1}" data-select-tab="${tab.id}"><span class="tab-glyph ${tab.loading?'loading':''}${isInternal(tab.url)&&!isSettings(tab.url)?' home-glyph':''}">${isInternal(tab.url)?icon(isSettings(tab.url)?'settings':'home'):tab.faviconOrigin===siteOrigin(tab.url)&&safeSiteIcon(tab.favicon)?`<img class="site-favicon" draggable="false" src="${tab.favicon}" width="16" height="16" alt="">`:icon('globe')}</span><span class="tab-text" title="${escapeHtml(tab.title)}">${escapeHtml(tab.title)}</span></button><button class="tab-audio" data-audio-tab="${tab.id}" aria-label="${tab.audio.muted?'Unmute':'Mute'} ${escapeHtml(tab.title)}" aria-pressed="${tab.audio.muted}" ${!tab.audioActive&&!tab.audio.muted&&tab.audio.volume===100?'hidden':''}>${icon(tab.audio.muted||tab.audio.volume===0?'muted':'speaker')}</button><button class="tab-close" data-close-tab="${tab.id}" aria-label="Close ${escapeHtml(tab.title)}" title="Close tab">${icon('close')}</button></div>`).join('');
   renderTabRows(markup);tabStripState.remember(tabs.tabs,active.id);
   }
   applyLayout();syncTabIndicator();tabDrag?.sync();
@@ -143,10 +154,10 @@ function render(){
   const showError=!!failure&&(!responseAvailable||active.dismissedError!==errorKey);
   const errorHost=$('#error-page');errorHost.hidden=!showError;
   if(showError&&errorHost.dataset.errorKey!==errorKey){
-    errorHost.dataset.errorKey=errorKey;errorHost.innerHTML=errorPage(active.requestedUrl||active.url,failure,{responseAvailable});enter(errorHost,'panel');
+    errorHost.dataset.errorKey=errorKey;errorHost.innerHTML=errorPage(active.requestedUrl||active.url,failure,{responseAvailable,developer});enter(errorHost,'panel');
     $('#retry').onclick=async()=>{
       const retryUrl=active.requestedUrl||active.retryUrl||active.url;
-      if(proxy?.retryConnection&&['relay','relay-timeout','transport','offline','queue-timeout'].includes(failure.kind)){
+      if(proxy?.retryConnection&&['bare','relay','relay-timeout','transport','offline','queue-timeout'].includes(failure.kind)){
        startupError=null;startupFailure=null;
        const retry=proxy.retryConnection();
        if(safeUrl(retryUrl))navigation.go(retryUrl,active,'direct');else render();
@@ -276,7 +287,7 @@ async function copy(value,success='Address copied.'){try{await navigator.clipboa
 function bookmarkCurrent(){try{bookmarks.add(tabs.active.url,tabs.active.title,{detectedIcon:tabs.active.faviconOrigin===siteOrigin(tabs.active.url)?safeSiteIcon(tabs.active.favicon):null});toast('Bookmark saved.');}catch(error){toast(error.message);}}
 function openBookmark(url,newPage=false){addressEditor.editing=false;navigation.go(url,newPage?tabs.create():tabs.active);}
 const bookmarkMenu=bindBookmarks(document.body,{bookmarks,open:openBookmark,copy,toast,manage:()=>{openSettings('browsing');settingsView?.focusSetting('browsing.bookmarks');},toggleBar:()=>updateSettings({showBookmarks:false})});
-bookmarks.addEventListener('change',()=>{proxy?.send('bookmark-icons',{entries:bookmarks.iconRequests()});renderBookmarks();settingsView?.syncBookmarks();if(['void://home','void://newtab'].includes(tabs.active.url)){const home=$('.home-bookmarks');if(home)renderBookmarkItems(home,bookmarks.items);}render();});
+bookmarks.addEventListener('change',()=>{proxy?.send('bookmark-icons',{entries:bookmarks.iconRequests({background:true})});renderBookmarks();settingsView?.syncBookmarks();if(['void://home','void://newtab'].includes(tabs.active.url)){const home=$('.home-bookmarks');if(home)renderBookmarkItems(home,bookmarks.items);}render();});
 function renderBookmarks(){renderBookmarkItems($('#bookmarks-bar'),bookmarks.items,'<span class="empty-bookmarks">No bookmarks</span>',{addButton:true});}
 renderBookmarks();
 for(const [id,visible] of [['hide-bookmarks',false],['show-bookmarks',true]]){
@@ -366,7 +377,10 @@ const addressTools=new AddressTools($('#address-form'),{expanded:settings.addres
 initializePopupDismissal();initializeTooltips();initializeErrorTooltips();
 const scrolling=initializeScrolling(()=>settings.appearance);
 new ResizeObserver(([entry])=>document.documentElement.style.setProperty('--toolbar-measured-height',`${entry.borderBoxSize?.[0]?.blockSize||entry.target.getBoundingClientRect().height}px`)).observe($('.toolbar'));
-$('#logs-button').onclick=()=>openLogs({engineSnapshot,proxyInfo,toast});
+capture(window,(level,text)=>record(level,'Application',text));
+setupLogs({engineSnapshot,proxyInfo,toast,current:()=>tabs.active,relay:()=>proxy?.relaySnapshot?.()});
+$('#logs-button').onclick=()=>openLogs();
+$('#error-page').addEventListener('click',e=>{if(e.target.closest('[data-open-log]'))openLogs({error:true})});
 $('#metrics-button').onclick=()=>openMetrics({engineSnapshot,tabCount:()=>tabs.tabs.length,queuedCommands:()=>proxy?.queue.length||pending.length,proxyInfo,startTime});
 window.addEventListener('keydown',event=>dispatchKey(event,runAction));
 function shouldConfirmExit() {
@@ -386,12 +400,24 @@ function syncExitConfirmation() {
 }
 subscribeSettings((_,change)=>{
   if(settings.contextMenuBehavior==='disabled')closeMenu();
+  proxy?.configureTransport?.({transport:settings.transport,relays:settings.relays,scheduling:settings.requestScheduling});
   proxy?.configureScheduling?.(settings.requestScheduling);
-  if(change?.source!=='profile'&&proxy?.manageRelays&&JSON.stringify(settings.relays)!==JSON.stringify(proxy.relaySnapshot().config))proxy.manageRelays('configure',settings.relays).then(()=>settingsView?.updateDiagnostics()).catch(error=>{updateSettings({relays:proxy.relaySnapshot().config});toast(error.message);});
+  if(settings.transport.mode!=='bare'&&change?.source!=='profile'&&proxy?.manageRelays&&JSON.stringify(settings.relays)!==JSON.stringify(proxy.relaySnapshot().config))proxy.manageRelays('configure',settings.relays).then(()=>settingsView?.updateDiagnostics()).catch(error=>{updateSettings({relays:proxy.relaySnapshot().config});toast(error.message);});
   applyAppearance();addressTools.sync(settings.addressToolsExpanded);const options=searchEngineOptions(settings.customSearchEngines,true,settings.searchEngineOverrides);engineDropdown.setOptions(options);startEngine?.setOptions(options);engineDropdown.setValue(settings.searchEngine);startEngine?.setValue(settings.searchEngine);settingsView?.sync();quick.sync();
   navigation.proxy.send('preferences',{preferences:{contextMenuBehavior:settings.contextMenuBehavior,scrolling:pageScrollingPreferences(settings.appearance),newWindowTabs:settings.newWindowTabs,searchIcons:searchIconRequests(settings.customSearchEngines,settings.searchEngineOverrides),shortcuts:{...settings.shortcuts,panic:settings.panic.enabled?settings.shortcuts.panic:null}}});render();scrolling.update();
 });
 navigation=new Navigation(tabs,{send(type,data){if(proxy){proxy.send(type,data);if(type==='go'){const tab=tabs.tabs.find(t=>t.id===data.id);if(tab)proxy.send('tab-audio',{id:tab.id,audio:tab.audio});}}else pending.push({type,data});}},render,toast);
+bindLinkDrops({
+ strip:$('#tab-strip'),toolbar:$('#horizontal-tabs'),address:$('#address-form'),
+ dragging:()=>tabDrag.active,
+ fill:url=>{addressEditor.focus();address.value=url;address.setSelectionRange(url.length,url.length);},
+ navigate:(url,id)=>{
+  const target=id?tabs.tabs.find(tab=>tab.id===id):tabs.create();
+  if(!target)return;
+  addressEditor.editing=false;address.blur();
+  navigation.go(url,target,'drop');
+ },
+});
 if(!restoreBlank&&settings.startup==='newtab'&&settings.newTab==='blank'){tabs.active.url='void://newtab';tabs.active.title='New tab';}
 if(!restoreBlank&&settings.startup==='home')tabs.active.url=settings.homeUrl,tabs.active.title=pageTitle(settings.homeUrl),tabs.active.home=false,tabs.active.initialized=false;
 try{const retryUrl=sessionStorage.getItem('void-iii:retry-url');sessionStorage.removeItem('void-iii:retry-url');if(retryUrl&&safeUrl(retryUrl))navigation.go(retryUrl,tabs.active,'direct');}catch{}
@@ -401,11 +427,11 @@ automaticBlankLaunch(launchInBlank,{
  blocked:message=>toast(message,()=>dataAction('open-blank')),
 });
 try{
-  proxy=await createProxy($('#engine'),{relays:settings.relays,scheduling:settings.requestScheduling});
+  proxy=await createProxy($('#engine'),{transport:settings.transport,relays:settings.relays,scheduling:settings.requestScheduling});
   for(const {type,data} of pending.splice(0))navigation.proxy.send(type,data);
   readyTimer=setTimeout(()=>{startupError='The proxy could not connect. Reload VOID III to try again.';lastError=startupError;startupFailure=lastFailure={message:startupError,kind:'relay'};render();},60000);
   proxy.addEventListener('message',({detail:message})=>{
-    if(message.type==='ready'){proxy.send('bookmark-icons',{entries:bookmarks.iconRequests()});clearTimeout(readyTimer);startupError=null;startupFailure=null;metadata=message.info||{};const countRevision=requests.revision;engineSnapshot().then(snapshot=>{requests.seed(snapshot,countRevision);updateBrowserStatus(true);}).catch(()=>{});proxy.send('preferences',{preferences:{contextMenuBehavior:settings.contextMenuBehavior,scrolling:pageScrollingPreferences(settings.appearance),newWindowTabs:settings.newWindowTabs,searchIcons:searchIconRequests(settings.customSearchEngines,settings.searchEngineOverrides),shortcuts:{...settings.shortcuts,panic:settings.panic.enabled?settings.shortcuts.panic:null}}});render();}
+    if(message.type==='ready'){proxy.send('bookmark-icons',{entries:bookmarks.iconRequests({background:true})});clearTimeout(readyTimer);startupError=null;startupFailure=null;metadata=message.info||{};const countRevision=requests.revision;engineSnapshot().then(snapshot=>{requests.seed(snapshot,countRevision);updateBrowserStatus(true);}).catch(()=>{});proxy.send('preferences',{preferences:{contextMenuBehavior:settings.contextMenuBehavior,scrolling:pageScrollingPreferences(settings.appearance),newWindowTabs:settings.newWindowTabs,searchIcons:searchIconRequests(settings.customSearchEngines,settings.searchEngineOverrides),shortcuts:{...settings.shortcuts,panic:settings.panic.enabled?settings.shortcuts.panic:null}}});render();}
     if(message.type==='website-context-menu')showWebsiteMenu(message);
     if(message.type==='context-menu-dismiss'&&message.id===tabs.activeId)dismissTopPopover();
     if(message.type==='requests'){const updated=requests.update(message);const connectionChanged=message.connectionState!==connectionState||message.connectionPhase&&message.connectionPhase!==connectionPhase;
@@ -436,7 +462,7 @@ try{
       tab.loadStage=message.loadStage||(message.loading?'loading':message.error?'error':'ready');
       tab.remoteStatus=Number(message.remoteStatus)||0;tab.loading=!tab.home&&message.loading===true;tab.error=!tab.home&&typeof message.error==='string'?message.error:null;
       tab.errorKind=message.errorKind;tab.errorCode=message.errorCode;tab.errorDetail=message.errorDetail;if(message.loading){tab.dismissedError=null;tab.requestedUrl=null;}if(safeUrl(message.requestedUrl))tab.retryUrl=message.requestedUrl;
-      if(tab.error){lastError=tab.error;lastFailure=tabFailure(tab);}if(!tab.home)tab.title=String(message.title||new URL(message.url).hostname).slice(0,160);
+      if(tab.error){record('Err','Navigation',[tab.errorCode,tab.errorKind,tab.error].filter(Boolean).join(' · '),{tab:tab.id,url:message.url});lastError=tab.error;lastFailure=tabFailure(tab);}if(!tab.home)tab.title=String(message.title||new URL(message.url).hostname).slice(0,160);
       tab.history=Array.isArray(message.history)?message.history.filter(safeUrl):[];tab.index=Math.max(-1,Math.min(Number(message.index),tab.history.length-1));
       if(!tab.home)tab.url=message.url;render();
     }
@@ -447,3 +473,5 @@ const closeFontSharing=initializeFontSharing(()=>settings.autoSyncSettings!==fal
 window.addEventListener('pagehide',event=>{if(!event.persisted){closeFontSharing();releaseFonts();}},{once:true});
 
 void showScrollingWarning().catch(()=>toast('The scrolling warning could not be displayed.'));
+import {startUpdates} from './updater.js';
+if(window===top&&globalThis.__VOID_STANDALONE__)startUpdates(toast);

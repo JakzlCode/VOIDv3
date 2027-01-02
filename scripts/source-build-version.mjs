@@ -9,7 +9,7 @@ export function validateSourceBuildVersion(tar, version) {
   };
   const pkg = JSON.parse(read('package.json'));
   const lock = JSON.parse(read('package-lock.json'));
-  if (pkg.version !== version || lock.version !== version || lock.packages?.['']?.version !== version || read('public/version.js') !== versionModule(version)) {
+  if (pkg.version !== version || lock.version !== version || lock.packages?.['']?.version !== version || read('public/version.js') !== versionModule(version,pkg.buildRevision)) {
     throw new Error('Downloadable source metadata does not match the build version.');
   }
 }

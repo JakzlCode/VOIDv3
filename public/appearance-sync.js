@@ -1,17 +1,18 @@
 import {appearanceKeys} from './instance-appearance.js';
-// Preference-only replication. Website state, relays and diagnostics never enter this channel.
+// Preference-only replication. Website state, Wisp endpoints and diagnostics never enter this channel.
 const CHANNEL='void-iii:settings-sync:v1',KEY='void-iii:settings-sync:v1';
 // Older candidates can still share an origin. Ignore only their retired fields.
 const retiredScrollFields=new Set(['appearance.elasticMode']);
 const extensionFields=new Set(['contextMenuLayout','autoOpenBlank','showFullUrl']);
 const popupFields=new Set(['appearance.popupBlur','appearance.blurIntensity']);
-const fieldGroup=key=>key==='appearance.customAccents'?4:popupFields.has(key)?3:key==='quickSettingsOrder'?2:extensionFields.has(key)?1:0;
+const fieldGroup=key=>key==='relaySelection'||key==='appearance.pressFeedback'?9:key.startsWith('log')?8:key==='autoUpdates'?7:key==='requestScheduling'?6:key==='transport'?5:key==='appearance.customAccents'?4:popupFields.has(key)?3:key==='quickSettingsOrder'?2:extensionFields.has(key)?1:0;
 const motionKeys=new Set(['motion','animationSpeed','lastAnimationSpeed']);
-const top=['startup','homeUrl','newTab','confirmClose','confirmBeforeLeaving','contextMenuBehavior','contextMenuLayout','quickSettingsOrder','autoOpenBlank','showFullUrl','saveSession','scrollingWarningDismissed','tabsOrientation','bookmarksOrientation','showBookmarks','newWindowTabs','addressSearch','searchNewTab','starredSettings','addressToolsExpanded','sidebar','tabAppearance'];
+const top=['logFollow','logLimit','logWidth','autoUpdates','requestScheduling','transport','startup','homeUrl','newTab','confirmClose','confirmBeforeLeaving','contextMenuBehavior','contextMenuLayout','quickSettingsOrder','autoOpenBlank','showFullUrl','saveSession','scrollingWarningDismissed','tabsOrientation','bookmarksOrientation','showBookmarks','newWindowTabs','addressSearch','searchNewTab','starredSettings','addressToolsExpanded','sidebar','tabAppearance'];
 const record=v=>v&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
 export function sharedPreferences(settings){
  const fields={};for(const key of top)fields[key]=structuredClone(settings[key]);
  for(const key of appearanceKeys)if(!motionKeys.has(key))fields['appearance.'+key]=settings.appearance[key]??null;
+ if(settings.relays)fields.relaySelection={mode:settings.relays.mode,fallback:settings.relays.fallback};
  fields.motion={motion:settings.appearance.motion,animationSpeed:settings.appearance.animationSpeed,lastAnimationSpeed:settings.appearance.lastAnimationSpeed??settings.appearance.animationSpeed};
  fields.search={searchEngine:settings.searchEngine,customSearchEngines:structuredClone(settings.customSearchEngines),searchEngineOverrides:structuredClone(settings.searchEngineOverrides)};
  fields.keys={shortcuts:{...settings.shortcuts},shortcutCustomizations:[...settings.shortcutCustomizations],shortcutPreset:settings.shortcutPreset,panic:{...settings.panic}};
@@ -51,7 +52,7 @@ export class SettingsSync {
  // Previous candidates reject a packet containing an unknown key. Publish
  // newer fields separately so their established preferences still synchronize.
  publish(type,keys,extra={},persist=false){
-  for(const group of [0,1,2,3,4]){
+  for(const group of [0,1,2,3,4,5,6,7,8,9]){
    const batch=keys.filter(key=>fieldGroup(key)===group);
    if(batch.length)this.post({type,...extra,fields:this.packet(batch)},persist);
   }
@@ -94,6 +95,11 @@ export class SettingsSync {
    const explicit=retryId&&!this.enabled&&entry.stamp[0]===prior[0]&&entry.stamp[1]===prior[1];
    if(!initialize&&!explicit&&!newer(entry.stamp,prior))continue;
    accepted.push([key,entry]);if(key.startsWith('appearance.'))(patch.appearance??={})[key.slice(11)]=entry.value;
+   else if(key==='relaySelection'){
+    const v=entry.value;
+    if(!record(v)||!['manual','automatic'].includes(v.mode)||typeof v.fallback!=='boolean')return;
+    patch.relays={...this.read().relays,mode:v.mode,fallback:v.fallback};
+   }
    else if(key==='motion'){if(!record(entry.value)||Object.keys(entry.value).some(k=>!motionKeys.has(k)))return;Object.assign(patch.appearance??={},entry.value);}
    else if(key==='search'||key==='keys'){if(!record(entry.value))return;const allowed=key==='search'?['searchEngine','customSearchEngines','searchEngineOverrides']:['shortcuts','shortcutCustomizations','shortcutPreset','panic'];if(Object.keys(entry.value).some(k=>!allowed.includes(k)))return;Object.assign(patch,entry.value);}
    else patch[key]=entry.value;

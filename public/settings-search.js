@@ -25,22 +25,106 @@ function placeSettingStar(node,control,definition,selected){
  name.insertAdjacentHTML('beforeend',starMarkup(definition,selected));
  if(badge)name.append(badge);
 }
+function* settingTargets(root,section,definitions){
+ for(const definition of definitions){
+  const descriptors=[...(definition.section===section?[definition]:[]),...(definition.aliases||[]).filter(alias=>alias.section===section)];
+  for(const descriptor of descriptors){
+   const control=root.querySelector(descriptor.selector);
+   if(!control)continue;
+   const node=descriptor.self||definition.self?control:control.closest(descriptor.container||definition.container||'.setting-row,.url-setting,.data-action,.shortcut-row,.slider-row,.settings-group');
+   if(node)yield {definition,control,node};
+  }
+ }
+}
 export function annotateSettings(root,section,definitions=settingDefinitions,starred=[]){
- const entries=[];
- for(const def of definitions){const selectors=[...(def.section===section?[def]:[]),...(def.aliases||[]).filter(alias=>alias.section===section)];for(const descriptor of selectors){const control=root.querySelector(descriptor.selector),node=descriptor.self||def.self?control:control?.closest(descriptor.container||def.container||'.setting-row,.url-setting,.data-action,.shortcut-row,.slider-row,.settings-group');if(!node)continue;node.dataset.settingKey=def.id;node.dataset.settingId=def.id;node.classList.toggle('configurable-setting',isFavoritableSetting(def));if(isFavoritableSetting(def))placeSettingStar(node,control,def,starred.includes(def.id));entries.push({...def,key:def.id,keywords:[def.keywords,node.textContent,def.selector].join(' ')});}}
- syncStars(root,definitions,starred);return entries;
+ for(const {definition,control,node} of settingTargets(root,section,definitions)){
+  node.dataset.settingKey=definition.id;
+  node.dataset.settingId=definition.id;
+  node.classList.toggle('configurable-setting',isFavoritableSetting(definition));
+  if(isFavoritableSetting(definition))placeSettingStar(node,control,definition,starred.includes(definition.id));
+ }
+ syncStars(root,definitions,starred);
 }
+export function describeSettings(sections,definitions,markup){
+ const descriptions=new Map();
+ const template=document.createElement('template');
+ for(const [section] of sections){
+  template.innerHTML=markup(section);
+  for(const {definition,node} of settingTargets(template.content,section,definitions)){
+   const notes=[...node.querySelectorAll(':scope > p,:scope > .setting-label > p,:scope > div > p')].map(note=>note.textContent);
+   const description=[descriptions.get(definition.id),node.dataset.searchKeywords,...notes].filter(Boolean).join(' ');
+   if(description)descriptions.set(definition.id,description);
+  }
+ }
+ return descriptions;
+}
+
+const searchForms={
+ animations:'animation',colors:'color',colours:'color',colour:'color',typeface:'font',typefaces:'font',
+ fonts:'font',icons:'icon',tabs:'tab',bookmarks:'bookmark',settings:'setting',shortcuts:'shortcut',
+ cookies:'cookie',rounding:'radius',requests:'request',speeds:'speed',styles:'style',popups:'popup',
+ scrolling:'scroll',scrollbars:'scrollbar',menus:'menu',themes:'theme',buttons:'button',servers:'server',
+};
 export function searchWords(value){
- return String(value).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/).filter(Boolean).map(word=>({tabs:'tab',bookmarks:'bookmark',colors:'color',colours:'color',colour:'color',fonts:'font',icons:'icon',settings:'setting',shortcuts:'shortcut',cookies:'cookie',rounding:'radius',typeface:'font'}[word]||word));
+ return String(value).replace(/\b[a-z][a-z\d]*(?:[A-Z][a-z\d]+)+\b/g,word=>word.replace(/([a-z\d])([A-Z])/g,'$1 $2')).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+  .match(/[\p{L}\p{N}]+/gu)?.map(word=>Object.hasOwn(searchForms,word)?searchForms[word]:word)||[];
 }
-export function searchSettings(registry,query){
- const words=searchWords(query);if(!words.length)return [];
- return registry.map((entry,index)=>{const title=searchWords(entry.label).join(' '),body=searchWords(`${entry.label} ${entry.sectionLabel||''} ${entry.keywords||''}`).join(' ');return {entry,index,score:words.every(word=>body.includes(word))?words.reduce((score,word)=>score+(title.includes(word)?3:0),0):-1};}).filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.index-b.index).map(item=>item.entry);
+const noise=new Set(['the','a','an','of','for','to','in','and']);
+const words=value=>searchWords(value||'').filter(word=>!noise.has(word));
+const phrase=terms=>terms.join(' ');
+const indexes=new WeakMap();
+
+function buildIndex(registry,details){
+ return registry.map(entry=>{
+  const title=words(entry.label);
+  const aliases=(entry.searchAliases||'').split('|').map(words).filter(group=>group.length);
+  const keywords=words(entry.keywords);
+  const description=words([entry.description,details?.get(entry.id)].filter(Boolean).join(' '));
+  return {entry,title,aliases:aliases.flat(),aliasPhrases:aliases.map(phrase),keywords,description,section:words(entry.sectionLabel)};
+ });
+}
+
+function oneEdit(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ if(a.length>b.length)[a,b]=[b,a];
+ let i=0;
+ while(i<a.length&&a[i]===b[i])i++;
+ if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+ return a.slice(i+1)===b.slice(i+1)||
+  (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+function matches(pool,term){
+ return pool.includes(term)?2:term.length>=3&&pool.some(word=>word.startsWith(term))?1:0;
+}
+function relevance(item,terms,text){
+ const {title,aliases,aliasPhrases,keywords,description,section}=item;
+ if(phrase(title)===text)return 1000;
+ if(terms.every(term=>matches(title,term)))return 500+terms.reduce((sum,term)=>sum+matches(title,term),0);
+ if(aliasPhrases.includes(text))return 300;
+ let score=0,fuzzy=0;
+ for(const term of terms){
+  const exact=Math.max(matches(title,term)*8,matches(aliases,term)*6,matches(keywords,term)*4,matches(description,term)*2,matches(section,term));
+  if(exact){score+=exact;continue;}
+  if(++fuzzy>1||term.length<4||![title,aliases,keywords].some(pool=>pool.some(word=>word.length>=4&&oneEdit(term,word))))return -1;
+ }
+ return fuzzy?Math.min(1,score/100+.1):score;
+}
+export function searchSettings(registry,query,details){
+ const terms=words(String(query).slice(0,160)).slice(0,12);
+ if(!terms.length)return [];
+ let cached=indexes.get(registry);
+ if(!cached||cached.details!==details){
+  cached={details,items:buildIndex(registry,details)};
+  indexes.set(registry,cached);
+ }
+ const text=phrase(terms);
+ return cached.items.map(item=>({entry:item.entry,score:relevance(item,terms,text)}))
+  .filter(item=>item.score>=0).sort((a,b)=>b.score-a.score).map(item=>item.entry);
 }
 export function settingsSearchMarkup(){return `<div class="settings-search" data-expanded="false"><div class="settings-search-field"><button type="button" id="toggle-settings-search" class="icon-button" aria-label="Open settings search" aria-expanded="false">${icon('search')}</button><input id="settings-search" tabindex="-1" type="search" role="combobox" aria-label="Search settings" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="settings-search-results" autocomplete="off" spellcheck="false" placeholder="Search settings"><button type="button" id="clear-settings-search" class="icon-button" aria-label="Clear settings search" hidden>${icon('close')}</button></div><div id="settings-search-results" class="settings-search-results" role="grid" aria-label="Matching settings" hidden></div><span class="sr-only" id="settings-search-status" role="status" aria-live="polite"></span></div>`;}
 export class SettingsSearch {
- constructor(header,registry,activate,{toggleStar=()=>{},starred=()=>[]}={}){
-  this.host=header.querySelector('.settings-search');this.input=header.querySelector('#settings-search');this.toggle=header.querySelector('#toggle-settings-search');this.list=header.querySelector('#settings-search-results');this.clear=header.querySelector('#clear-settings-search');this.status=header.querySelector('#settings-search-status');Object.assign(this,{registry,activate,toggleStar,starred,active:0,results:[]});
+ constructor(header,registry,activate,{toggleStar=()=>{},starred=()=>[],describe}={}){
+  this.host=header.querySelector('.settings-search');this.input=header.querySelector('#settings-search');this.toggle=header.querySelector('#toggle-settings-search');this.list=header.querySelector('#settings-search-results');this.clear=header.querySelector('#clear-settings-search');this.status=header.querySelector('#settings-search-status');Object.assign(this,{registry,activate,toggleStar,starred,describe,active:0,results:[]});
   this.toggle.onclick=()=>this.expand(true);this.toggle.onfocus=()=>{if(!this.suppressFocus)this.expand();};
   this.host.onpointerenter=event=>{this.hover=true;this.expand();if(event.pointerType==='mouse'&&document.activeElement===document.body){this.hoverFocused=true;this.input.focus({preventScroll:true});}};
   this.host.onpointerleave=()=>{this.hover=false;if(this.hoverFocused&&!this.input.value){this.input.blur();this.hoverFocused=false;}this.collapseIfIdle();};
@@ -64,8 +148,10 @@ export class SettingsSearch {
  collapseIfIdle(){if(!this.input.value&&!this.hover&&!this.host.contains(document.activeElement)){this.host.dataset.expanded='false';this.toggle.setAttribute('aria-expanded','false');this.input.tabIndex=-1;}}
  advance(key){if(!this.results.length)return;this.active=key==='Home'?0:key==='End'?this.results.length-1:(this.active+(key==='ArrowDown'?1:-1)+this.results.length)%this.results.length;this.highlight();}
  update(){
-  this.clear.hidden=!this.input.value;this.results=searchSettings(this.registry,this.input.value);this.active=0;
-  if(!this.input.value.trim()){this.dismiss();this.status.textContent='';return;}this.expand();
+  this.clear.hidden=!this.input.value;this.active=0;
+  if(!this.input.value.trim()){this.results=[];this.dismiss();this.status.textContent='';return;}
+  this.results=searchSettings(this.registry,this.input.value,this.describe?.());
+  this.expand();
   this.list.innerHTML=this.results.length?this.results.map((entry,index)=>`<div class="settings-search-option" role="row" id="setting-result-${index}" data-result="${index}" data-setting-id="${escapeHtml(entry.id)}" aria-selected="false"><div role="gridcell"><button type="button" data-search-open="${index}" aria-label="Open ${escapeHtml(entry.label)}"><span>${escapeHtml(entry.label)}</span></button></div><div role="gridcell">${starMarkup(entry,this.starred().includes(entry.id))}</div><div role="gridcell" class="settings-search-category"><small>${escapeHtml(entry.sectionLabel)}</small></div></div>`).join(''):'<p class="settings-search-empty">No settings found</p>';
   this.list.classList.toggle('settings-search-no-results',!this.results.length);
   if(this.list.hidden)releasePopupSize(this.list);

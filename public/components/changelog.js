@@ -1,5 +1,6 @@
-import {VERSION} from '../version.js';
-import {changelogHistory,changelogVersionLabel} from '../changelog-history.js';
+import {compare} from '../update-protocol.js';
+import {VERSION,BUILD_REVISION} from '../version.js';
+import {changelogHistory,changelogVersionLabel,upcomingRelease} from '../changelog-history.js';
 import {settings} from '../settings.js';
 import {logoPath} from '../branding.js';
 import {escapeHtml} from '../utils.js';
@@ -14,24 +15,46 @@ let popup,fallback;
 
 export const changelogTrigger=()=>`<button type="button" class="icon-button version-info" aria-label="Open changelog" data-tooltip="VOID III v${VERSION} · Open changelog">${icon('info')}</button>`;
 
-function historyMarkup(){
- return changelogHistory.map(({title,kind,version,date,changes,sources},index)=>`
+function historyMarkup(entries){
+ return entries.map(entry=>{
+  const {title,kind,version,date,changes,sources}=entry;
+  const number=changelogHistory.length-changelogHistory.indexOf(entry);
+  return `
    <article class="changelog-release">
     <h3>${escapeHtml(title)}</h3>
-    <p class="changelog-meta"><strong>Entry ${changelogHistory.length-index} · ${changelogVersionLabel(changelogHistory.length-index)}</strong> · ${escapeHtml(kind)}${date?` · <time datetime="${escapeHtml(date)}">${dateFormat.format(new Date(date))}</time>`:''}</p>
+    <p class="changelog-meta"><strong>Entry ${number} · ${changelogVersionLabel(number)}</strong> · ${escapeHtml(kind)}${date?` · <time datetime="${escapeHtml(date)}">${dateFormat.format(new Date(date))}</time>`:''}</p>
     <ul>${changes.map(change=>`<li>${escapeHtml(change)}</li>`).join('')}</ul>
     <details class="changelog-sources"><summary>Project records</summary>
      ${version?`<p>Verified application version v${escapeHtml(version)}</p>`:''}
      <ul>${sources.map(source=>`<li><code>${escapeHtml(source)}</code></li>`).join('')}</ul>
     </details>
-   </article>`).join('');
+   </article>`;}).join('');
 }
-export function changelogMarkup(){
+// Only use notes from the verified manifest. Keep every note plain text.
+function updateRange(release){
+ const groups=new Map();
+ for(const item of [release,...release.history]){
+  if(item.sequence<=BUILD_REVISION||compare(item.version,VERSION)<0)continue;
+  if(!groups.has(item.version))groups.set(item.version,new Set());
+  for(const note of item.changes)groups.get(item.version).add(note);
+ }
+ return '<section aria-label="Available changes"><h2>Available update: v'+escapeHtml(release.version)+'</h2>'+
+  [...groups].map(([version,notes])=>'<article class="changelog-release"><h3>v'+escapeHtml(version)+(version===VERSION?' · New changes':'')+'</h3><ul>'+
+   [...notes].map(note=>'<li>'+escapeHtml(note)+'</li>').join('')+'</ul></article>').join('')+
+  '</section><section style="border-top:1px solid var(--border);padding-top:1em"><h2>Your installed version · v'+VERSION+'</h2>'+
+  '<ul>'+upcomingRelease.changes.map(note=>'<li>'+escapeHtml(note)+'</li>').join('')+'</ul></section>';
+}
+export function changelogMarkup(release){
  return `<header class="changelog-hero"><img data-brand="main" src="${escapeHtml(logoPath())}" alt="" draggable="false" width="54" height="54">
   <div><p class="changelog-brand">VOID III</p><h1>Changelog</h1><p class="changelog-meta" data-current-version>Current version ${VERSION}</p></div></header>
-  <section aria-label="Version history"><h2>Version history</h2>
-  <p class="changelog-meta">Version labels beside entry numbers show development order. Verified application versions appear under Project records.</p>
-  ${historyMarkup()}</section>`;
+  ${release?updateRange(release):''}
+  <section aria-label="Installed history">
+  ${historyMarkup(release?changelogHistory.slice(1):changelogHistory.slice(0,1))}
+  </section>
+  ${release?'':`<section aria-labelledby="version-history"><h2 id="version-history">Version history</h2>
+  <p class="changelog-meta">Earlier entry labels show development order. Verified application versions appear under Project records.</p>
+  ${historyMarkup(changelogHistory.slice(1))}</section>`}`;
+
 }
 
 // Only the window's layout is local to this component. Colors, radius and
@@ -83,13 +106,13 @@ export function syncChangelogAppearance(){
  }catch{}
  popup=null;
 }
-function populate(child){
+function populate(child,release){
  const doc=child.document;
  doc.title='VOID III Changelog';
  doc.documentElement.lang='en';
  const viewport=doc.createElement('meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';
  const css=doc.createElement('style');css.textContent=viewerStyles+scrollbarStyles();doc.head.append(viewport,css);
- doc.body.innerHTML=`<div class="changelog-frame"><main id="changelog-history" data-scroll-area aria-label="Changelog history" tabindex="0"><div class="changelog-content">${changelogMarkup()}</div></main></div>`;
+ doc.body.innerHTML=`<div class="changelog-frame"><main id="changelog-history" data-scroll-area aria-label="Changelog history" tabindex="0"><div class="changelog-content">${changelogMarkup(release)}</div></main></div>`;
  themeWindow(doc);
  const scrolling=initializeScrolling(()=>settings.appearance,{win:child,immediate:true});
  const view={child,doc,scrolling};
@@ -105,10 +128,10 @@ function populate(child){
  doc.querySelector('main').focus({preventScroll:true});
  return view;
 }
-function showFallback(button){
+function showFallback(button,release){
  const dialog=document.createElement('dialog');fallback=dialog;dialog.className='modal changelog-dialog';
  dialog.setAttribute('aria-label','VOID III Changelog');
- dialog.innerHTML=`<div class="changelog-content" data-scroll-area role="region" aria-label="Changelog history" tabindex="0">${changelogMarkup()}</div><div class="dialog-actions"><button type="button" class="quiet-button">Close</button></div>`;
+ dialog.innerHTML=`<div class="changelog-content" data-scroll-area role="region" aria-label="Changelog history" tabindex="0">${changelogMarkup(release)}</div><div class="dialog-actions"><button type="button" class="quiet-button">Close</button></div>`;
  dialog.querySelector('button').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
   fallback=null;dialog.remove();
@@ -117,18 +140,23 @@ function showFallback(button){
  document.body.append(dialog);animateDialog(dialog);dialog.showModal();
  dialog.querySelector('.changelog-content').focus({preventScroll:true});
 }
-export function openChangelog(button){
- if(fallback?.open){fallback.querySelector('.changelog-content').focus();return;}
+function showRange(doc,release){
+ const content=doc.querySelector('.changelog-content');
+ content.innerHTML=changelogMarkup(release);
+ content.closest('[data-scroll-area]').scrollTop=0;
+}
+export function openChangelog(button,release){
+ if(fallback?.open){showRange(fallback,release);fallback.querySelector('.changelog-content').focus();return;}
  let child;
  try{
   syncChangelogAppearance();
   if(popup){
-   popup.child.focus();return;
+   showRange(popup.doc,release);popup.scrolling.update();popup.child.focus();return;
   }
  }catch{}
  try{
   child=window.open('about:blank','_blank','popup,width=760,height=740');
-  if(child&&!child.closed){popup=populate(child);registerPopupWindow(child,button);return;}
+  if(child&&!child.closed){popup=populate(child,release);registerPopupWindow(child,button);return;}
  }catch{try{child?.close();}catch{}}
- showFallback(button);
+ showFallback(button,release);
 }

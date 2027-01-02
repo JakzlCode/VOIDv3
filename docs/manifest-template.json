@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "app": "void-iii",
+  "channel": "stable",
+  "version": "<approved X.Y.Z>",
+  "sequence": 0,
+  "minUpdater": 2,
+  "published": "<approved ISO UTC time including milliseconds>",
+  "url": "https://voidv3.pages.dev/releases/<version>/build-<sequence>/VOID-III.bin",
+  "size": 0,
+  "sha256": "<lowercase SHA-256 of exact HTML bytes>",
+  "changes": ["<approved changes for this build>"],
+  "history": []
+}

@@ -1,3 +1,4 @@
+import {record,historyLog,capture} from '../public/diagnostics.js';
 import {requestBudget as budget} from '../public/request-budget.js';
 import {ProxyFailure,failureKind,deadline,withSignal,abortableDelay} from './network-policy.js';
 import {relayEndpoints,normalizeRelayConfig,configuredRelays,checkedRelayConfig,relayUrl} from '../public/relay-config.js';
@@ -8,7 +9,7 @@ const transitions={
  CONNECTED:['DEGRADED','DISCONNECTED'],DEGRADED:['CONNECTED','RECOVERING','UNAVAILABLE','DISCONNECTED'],
  RECOVERING:['CONNECTED','UNAVAILABLE','DISCONNECTED'],UNAVAILABLE:['CONNECTING','DISCONNECTED']
 };
-export const connectionLimits={probe:2500,health:6500,cycle:45000,request:25000,queue:45000,retry:350,reconnect:[2000,4000,8000,15000]};
+export const connectionLimits={probe:2500,health:6500,cycle:45000,request:25000,streamIdle:45000,queue:45000,retry:350,reconnect:[2000,4000,8000,15000]};
 const unavailable=()=>new ProxyFailure('relay','Unable to connect to the Wisp relay. Retry the connection or check Settings → Advanced → Proxy / Wisp Servers.');
 
 // libcurl's endpoint is global. Selection is deliberately sequential, and only
@@ -30,7 +31,9 @@ export class RelayConnection {
   if(!transitions[this.state].includes(state))throw new Error(`Invalid proxy connection transition: ${this.state} → ${state}`);
   this.state=state;this.record({state});this.notify?.();
  }
- record(entry){this.history.push({time:Date.now(),...entry});if(this.history.length>30)this.history.shift();}
+ record(entry){
+  if(entry.event!=='dispatch'||historyLog.verbose)record(entry.failure?'Err':entry.state==='CONNECTED'?'OK':/fail|cooldown|unavailable/.test(entry.event)?'Warn':entry.event==='dispatch'?'Debug':'Info','Transport',[entry.state,entry.event,entry.failure,entry.id].filter(Boolean).join(' ')||'Recovery',{transport:this.capabilities?.protocol,active:entry.active,limit:entry.limit});
+  this.history.push({time:Date.now(),...entry});if(this.history.length>30)this.history.shift();}
  relayHealth(endpoint){if(!this.health.has(endpoint))this.health.set(endpoint,{successes:0,failures:0,consecutive:0,cooldownUntil:0,lastSuccess:null,lastFailure:null,latency:null});return this.health.get(endpoint);}
  failed(endpoint,error){const h=this.relayHealth(endpoint);h.failures++;h.consecutive=Math.min(8,h.consecutive+1);h.lastFailure=failureKind(error);h.lastFailureAt=Date.now();h.cooldownUntil=Date.now()+Math.min(60000,1000*2**(h.consecutive-1))*(.8+this.random()*.4);this.lastFailure=h.lastFailure;this.lastFailureAt=Date.now();this.record({relay:this.endpoints.indexOf(endpoint),failure:h.lastFailure});}
  succeeded(endpoint,latency){const h=this.relayHealth(endpoint);h.successes++;h.lastSuccess=Date.now();h.consecutive=0;h.cooldownUntil=0;h.latency=latency;this.lastSuccess=h.lastSuccess;this.connectedAt=h.lastSuccess;this.nextAttempt=0;}
@@ -45,12 +48,17 @@ export class RelayConnection {
  bindEvents(){
   if(this.unbind)return;
   const offline=()=>{
+   this.record({event:'browser-offline'});
    const error=new ProxyFailure('offline','Your device is offline. Reconnect and retry.');
    this.operation?.abort(error);this.retire(error);this.setState('DISCONNECTED');this.rejectQueued?.(error);
   };
   const online=()=>{
-   if(this.disposed||this.offline()||this.document?.visibilityState==='hidden'||!['DISCONNECTED','UNAVAILABLE'].includes(this.state))return;
+   if(!this.disposed&&!this.offline()&&this.document?.visibilityState==='hidden'&&['DISCONNECTED','UNAVAILABLE'].includes(this.state)){
+    this.record({event:'online-waiting-for-visible-tab'});return;
+   }
+   if(this.disposed||this.offline()||!['DISCONNECTED','UNAVAILABLE'].includes(this.state))return;
    if(this.recovering){this.recovering.catch(()=>{}).then(online);return;}
+   this.record({event:'online-resume'});
    this.ensure({manual:true}).catch(()=>{});
   };
   const visible=()=>{if(this.document?.visibilityState==='visible')online();};
@@ -80,12 +88,55 @@ export class RelayConnection {
  }
  guardSession(session){
   const request=session.request_async;if(typeof request!=='function')return;
+  // libcurl.js 0.7.4 clears the handle on abort but detaches it on a
+  // later timer. Late first bytes or success must never query that handle.
+  let headId;
+  const stream=session.stream_response,remove=session.remove_request_now;
+  if(stream&&remove&&session.request_callbacks){
+   const ids=new Map();
+   session.stream_response=(url,headers,end,signal)=>{
+    const id=session.last_request_id;
+    const ptr=stream.call(session,url,body=>{if(!signal?.aborted)headers(body);},end,signal);
+    ids.set(ptr,id);
+    // The pinned binding uses CUSTOMREQUEST without NOBODY. HEAD may
+    // advertise the GET size and finish with CURLE_PARTIAL_FILE (18).
+    // Accept only a complete final header block with no data callbacks.
+    if(id===headId){
+     const cb=session.request_callbacks[id],finish=cb.end,data=cb.data;
+     let final=false,complete=false,length=false,received=false;
+     const decoder=new TextDecoder();
+     cb.headers=bytes=>{
+      const line=decoder.decode(bytes);
+      if(/^HTTP\//i.test(line)){
+       final=/^HTTP\/[\d.]+ [2-5]\d\d\b/i.test(line);complete=length=false;
+      }else if(/^content-length:\s*[1-9]\d*\s*$/i.test(line))length=true;
+      else if(line==='\r\n'||line==='\n')complete=final;
+     };
+     cb.data=chunk=>{received=true;data(chunk)};
+     cb.end=code=>finish(code===18&&complete&&length&&!received&&!signal?.aborted?0:code);
+    }
+    return ptr;
+   };
+   session.remove_request_now=ptr=>{
+    remove.call(session,ptr);
+    const id=ids.get(ptr);ids.delete(ptr);
+    // Normal native completion already retires the callback and counter.
+    // A detached transfer can no longer deliver that completion.
+    if(id!==undefined&&session.request_callbacks[id]){
+     delete session.request_callbacks[id];
+     session.active_requests--;
+    }
+   };
+  }
   // The pinned fetch() awaits create_options() without rechecking cancellation.
   // Check at its synchronous allocation boundary, including on healthy sessions.
   session.request_async=(url,params,...rest)=>{
    if(params?.signal?.aborted)return Promise.reject(params.signal.reason||new DOMException('Aborted','AbortError'));
    if(this.closedSessions.has(session))return Promise.reject(new ProxyFailure('transport','The HTTP session has been retired.'));
-   return request.call(session,url,params,...rest);
+   // request_async allocates the native request synchronously.
+   if(params?.method!=='HEAD')return request.call(session,url,params,...rest);
+   headId=session.last_request_id;
+   try{return request.call(session,url,params,...rest)}finally{headId=undefined}
   };
  }
  cleanLink(endpoint){
@@ -115,6 +166,7 @@ export class RelayConnection {
   try{
    return await withSignal(async()=>{
     const start=performance.now(),r=await withSignal(()=>session.fetch('https://example.com/',{redirect:'manual',signal:scope.signal}),scope.signal);
+    record(r.status===200?'Info':'Err','Transport','Internal HTTPS check · GET / · HTTP '+r.status,{url:'https://example.com/',status:r.status,transport:'wisp'});
     // An explicit HTTP rejection still proves that the existing relay works.
     if(!strict&&r.status!==200){r.body?.cancel().catch(()=>{});return Math.round(performance.now()-start);}
     const bytes=await this.readBody(r,65536,scope.signal);
@@ -157,6 +209,24 @@ export class RelayConnection {
  async configure(value){
   const next=checkedRelayConfig(value);
   if(JSON.stringify(next)===JSON.stringify(this.config))return;
+  // Save the user's choice independently of a probe. A pending automatic
+  // scan must never hold the mode selector hostage.
+  if(!this.disposed&&!this.curl&&!this.management&&(this.recovering||this.state==='UNAVAILABLE'||this.selectionRevision||this.offline())){
+   const previous=this.recovering;
+   const revision=this.selectionRevision=(this.selectionRevision||0)+1;
+   this.operation?.abort(new ProxyFailure('superseded','Connection preferences changed.'));
+   this.applyConfig(next);this.nextAttempt=0;this.notify?.();
+   Promise.resolve(previous).catch(()=>{}).then(()=>{
+    if(this.disposed||revision!==this.selectionRevision)return;
+    this.ensure({manual:true}).catch(()=>{});
+   });
+   return;
+  }
+  if(!this.disposed&&this.curl&&!this.management&&next.mode!==this.config.mode&&
+     (next.mode==='automatic'||next.preferred===this.endpoint)&&
+     configuredRelays(next).some(r=>r.enabled&&r.endpoint===this.endpoint)){
+   this.applyConfig(next);this.notify?.();return;
+  }
   this.assertIdle();
   if(this.curl&&!configuredRelays(next).some(r=>r.enabled&&r.endpoint===this.endpoint))throw new ProxyFailure('configuration','Switch away from the active server before disabling or removing it.');
   if(next.mode==='manual'&&(!this.curl||next.preferred!==this.endpoint)&&(!next.fallback||this.config.mode!=='manual'||next.preferred!==this.config.preferred))return this.switchRelay(next.preferred,next);

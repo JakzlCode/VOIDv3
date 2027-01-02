@@ -2,7 +2,7 @@ import {requestBudget as budget,schedulingConfig} from '../public/request-budget
 
 const sampleLimit=128;
 const labels=['Critical','High','Normal','Background','Low'];
-const transportErrors=new Set(['response-timeout','connection','transport','wisp-protocol','offline','relay-timeout']);
+const transportErrors=new Set(['bare','response-timeout','connection','transport','wisp-protocol','offline','relay-timeout']);
 const fairInterval=6;
 
 export function resourcePriority(kind,hint,blocking=false){
@@ -28,10 +28,10 @@ export class RequestScheduler {
  add(item){
   if(item.documentSignal){
    let doc=this.documents.get(item.documentSignal);
-   if(!doc){doc={active:0,limit:budget.documentStart,delayed:0};this.documents.set(item.documentSignal,doc);}
+   if(!doc){doc={lane:this.sequence,active:0,limit:budget.documentStart,delayed:0};this.documents.set(item.documentSignal,doc);}
    item.doc=doc;
   }
-  const key=JSON.stringify([item.tabId,item.origin,item.priority]);
+  const key=JSON.stringify([item.tabId,item.origin,item.priority,item.doc?.lane]);
   let lane=this.lanes.get(key);if(!lane){lane=new Set();this.lanes.set(key,lane);}
   item.key=key;item.order=++this.sequence;lane.add(item);this.length++;this.queuedBytes+=item.bodySize;
  }
@@ -45,7 +45,7 @@ export class RequestScheduler {
   if(this.selected!=null&&item.tabId!==this.selected)return 3;
   return Math.min(2,item.priority);
  }
- next(){
+ next(eligible){
   if(this.buffered>=budget.bufferPressure)return null;
   // Only inspect each nonempty lane's oldest job. Switching tabs needs no queue rebuild.
   let best,rank=Infinity;const now=performance.now(),oldestFirst=(this.grants+1)%fairInterval===0;
@@ -53,6 +53,7 @@ export class RequestScheduler {
    const item=lane.values().next().value;
    if((this.origins.get(item.origin)||0)>=budget.perOrigin)continue;
    if(this.config.adaptive&&item.doc&&item.doc.active>=item.doc.limit)continue;
+   if(eligible&&!eligible(item))continue;
    const effective=this.priority(item);
    const score=oldestFirst||now-item.queued>=1500?-1:effective*5+item.priority;
    if(score<rank||score===rank&&item.order<best.order){rank=score;best=item;}

@@ -12,9 +12,10 @@ export function syncSliderControl(input,output,item,value){
  input.parentElement.style.setProperty('--default-position',position);
  input.parentElement.style.setProperty('--slider-progress',((Number(input.value)-min)/(max-min)*100)+'%');
  const marker=input.parentElement.querySelector('i');if(marker)marker.style.left=position;
+ const markerName=item.marker||'Default';
  const isDefault=Number(input.value)===item.default,label=`${input.value}${item.unit}`;
- input.setAttribute('aria-valuetext',isDefault?`${label} (Default)`:label);
- output.textContent=isDefault&&!item.displayDefaultValue?'Default':label;output.title=`Default: ${item.default}${item.unit}`;
+ input.setAttribute('aria-valuetext',isDefault?`${label} (${markerName})`:label);
+ output.textContent=isDefault&&!item.displayDefaultValue?'Default':label;output.title=`${markerName}: ${item.default}${item.unit}`;
 }
 
 export function resetSliderRange(input,item){if(input&&input.max!==String(item.max))input.max=String(item.max);}

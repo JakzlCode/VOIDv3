@@ -6,7 +6,7 @@ import {SiteIcons} from '../engine/site-icons.js';
 const base={value:'custom-example',label:'Example',template:'https://example.com/search?q=[query]',shortcut:'ex'};
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQYQAAAAASUVORK5CYII=';
 test('built-in search icons are bundled and custom icon URLs are optional and validated',()=>{
- const options=searchEngineOptions();assert.equal(options.filter(option=>option.engine&&option.icon?.startsWith('/assets/')).length,4);
+ const options=searchEngineOptions();assert.equal(options.filter(option=>option.engine&&option.icon?.startsWith('/assets/')).length,5);
  assert.deepEqual(validateCustomSearchEngine(base),{label:base.label,template:base.template,shortcut:base.shortcut});
  for(const iconUrl of ['javascript:alert(1)','file:///logo.png','https://user:pass@example.com/icon.png','bad'])assert.throws(()=>validateCustomSearchEngine({...base,iconUrl}));
  assert.equal(normalizeCustomSearchEngines([{...base,iconUrl:'https://example.com/icon.png'}])[0].iconUrl,'https://example.com/icon.png');

@@ -25,7 +25,7 @@ export class Navigation {
       else { tab.url = url; tab.title = pageTitle(url); }
       tab.error = null; tab.loading = false;
     } else {
-      if (isSettings(tab.url)) tab = this.tabs.create();
+      if (source!=='drop' && isSettings(tab.url)) tab = this.tabs.create();
       tab.retryUrl=url;tab.url = url; tab.home = false; tab.loading = true; tab.loadStarted=performance.now();tab.loadStage=this.proxy.ready===false?'connecting':'loading'; tab.error = null; tab.initialized = true;
       tab.title = pageTitle(url);
       this.proxy.send('go', { id: tab.id, url });

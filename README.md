@@ -2,17 +2,17 @@
 <h1 align="center">VOID III</h1>
 <p align="center"><strong>A complete web proxy in just one HTML file.</strong></p>
 <p align="center">Open it in your browser, keep your bookmarks, and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
-<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html">Download v1.4.10</a></strong> · v1.5 coming soon | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
+<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.5.0/VOID-III.html">Download v1.5.0</a></strong> · v1.5.0 is here | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
 
 <a id="upgrade"></a>
 <h2 align="center">From v1.4.10 to v1.5</h2>
 <p align="center"><img src=".github/media/size.svg" width="920" alt="36% smaller. Rounded from 35.96%. The file shrank from 9.82 MB to 6.29 MB."></p>
 
-**Target release date: January 1, 2027 (subject to change).**
+**Released January 2, 2027 (UTC).**
 
-RC.5 stands for Release Candidate 5. It’s the fifth build being considered for release as v1.5.0. The official release will drop the RC.5 suffix.
+The official v1.5.0 download is 6,297,672 bytes and passed all 831 regression tests. The benchmark charts below use the original RC.5 measurements.
 
-Compressing the networking code and sharing embedded assets saves 3,532,433 bytes. You still get the browser and its networking engine in one file.
+In RC.5, compressing the networking code and sharing embedded assets saved 3,532,433 bytes. You still get the browser and its networking engine in one file.
 
 <p align="center"><img src=".github/media/highlights.svg" width="920" alt="825 passing regression tests, first content 8 ms earlier than v1.4.10 and 864 successful controlled requests."></p>
 
@@ -24,11 +24,11 @@ Each timing is the median of six local trials. The 864 successful requests came 
 
 <h2 align="center">Getting started</h2>
 
-1. [Download the HTML file](https://github.com/JakzlCode/VOIDv3/releases/download/v1.4.10/VOID-III.html) and open it in your browser.
+1. [Download the HTML file](https://github.com/JakzlCode/VOIDv3/releases/download/v1.5.0/VOID-III.html) and open it in your browser.
 2. Once connected, type an address or search term. Browsing requires an internet connection and a working relay.
 
-**SHA-256 for the v1.4.10 download**  
-<code>9ca47b8b67c2c9cb314490d401cf0aa017874e4240cb9d52e486649fce2ed640</code>
+**SHA-256 for the v1.5.0 download**<br>
+<code>9636faaf1895036c20a10abfcbed6bc5340e9b1f8d1c3ae70583d559a31996e2</code>
 
 <details>
 <summary>What is SHA-256?</summary>
@@ -66,7 +66,7 @@ The old Logs popup becomes a resizable sidebar. Keep the page in view while you 
 Stable builds can notify you when an update is available, verify its signature, and check the downloaded file. You can review changes across skipped revisions, back up your settings and replace the file with permission or save a new copy.
 
 <p align="center"><a href=".github/media/update.png"><img src=".github/media/update-detail.svg" width="668" alt="Test update dialog showing backup, download and replacement choices"></a></p>
-<p align="center"><em>Isolated updater test. The v1.5.2 notification is simulated. Production checks are disabled in RC.5.</em></p>
+<p align="center"><em>Isolated updater test. The v1.5.2 notification is simulated. Production checks are enabled in stable builds.</em></p>
 
 **Upgrading from v1.4.10?** Back up your preferences before upgrading. Your browser may keep separate settings for a file saved in a different location.
 
@@ -206,7 +206,7 @@ YouTube may require verification. Some commercial sites, protected media and Web
 <h2 align="center">Roadmap</h2>
 <p align="center"><img src=".github/media/rust-roadmap.svg" width="602" alt="Coming in v1.6 - Powered by Rust"></p>
 
-<p align="center"><img src=".github/media/roadmap.svg" width="820" alt="Planned releases. v1.5: Hybrid transport, automatic updates, compatibility and performance. v1.5.1: more portable formats. v1.5.2: open local HTML files. v1.6: Rust backend."></p>
+<p align="center"><img src=".github/media/roadmap.svg" width="820" alt="Released in v1.5: Hybrid transport, automatic updates, compatibility and performance. Planned for v1.5.1: more portable formats. v1.5.2: open local HTML files. v1.6: Rust backend."></p>
 
 <h2 align="center">Credits and license</h2>
 

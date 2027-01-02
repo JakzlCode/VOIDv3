@@ -40,7 +40,8 @@ test('URL preview separates components without modifying the editing value or hi
  assert.equal(addressDisplay('void://settings/general',false).primary,'settings/general');
  assert.equal(addressDisplay('void://appearance',false).primary,'settings/appearance');
  assert.equal(addressDisplay('void://home',false).primary,'home');
- assert.equal(addressDisplay('void://settings/general').primary,'void://settings/general');
+ assert.deepEqual(addressDisplay('void://settings/general'),{prefix:'void://',primary:'settings/general',suffix:''});
+ assert.deepEqual(addressDisplay('void://appearance'),{prefix:'void://',primary:'appearance',suffix:''});
  assert.equal(addressDisplay('http://www.example.test:8080/a/?q=2#part',false).primary,'www.example.test:8080/a/');
  for(const value of ['about:blank','void://invalid','https://example.com@invalid.test/a','example?'])assert.equal(addressDisplay(value,false).primary,value);
 });

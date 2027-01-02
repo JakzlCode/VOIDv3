@@ -1,8 +1,9 @@
 {
   "name": "void-iii",
-  "version": "1.4.10",
+  "version": "1.5.0",
+  "buildRevision": 13,
   "private": true,
-  "description": "VOID III \u2014 an independent browser-based proxy by JAKZL",
+  "description": "VOID III — an independent browser-based proxy by JAKZL",
   "type": "module",
   "engines": {
     "node": ">=22"

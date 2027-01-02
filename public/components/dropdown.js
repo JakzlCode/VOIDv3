@@ -1,11 +1,9 @@
 import {registerPopover} from './popovers.js';
 import { escapeHtml } from '../utils.js';
 import { icon } from '../icons.js';
-import { enter,dismiss } from '../motion.js';
+import { enterPopup,dismiss } from '../motion.js';
 let openDropdown;
 let sequence=0;
-const textCanvas=document.createElement('canvas');
-function textWidth(text,style){const context=textCanvas.getContext('2d');context.font=style.font||`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;return context.measureText(text).width+Math.max(0,text.length-1)*(parseFloat(style.letterSpacing)||0);}
 export function paintOptionIcon(host,option){
   host.innerHTML=icon(option.glyph||'search');
   if(!option.icon)return;
@@ -34,8 +32,12 @@ export class Dropdown {
     this.trigger.querySelector('.dropdown-label').textContent=item.label;
     if(this.fitContent)paintOptionIcon(this.trigger.querySelector('.dropdown-icon'),item);
     if(this.fontPreview){this.trigger.dataset.fontPreview=item.value;this.trigger.style.fontFamily=item.family||'';}
-    if(this.fitContent){this.trigger.title=item.label;this.trigger.setAttribute('aria-description',item.label);}
-    if(this.popup)this.position();
+    this.trigger.title=item.label;
+    this.trigger.setAttribute('aria-description',item.label);
+    if(this.popup){
+      this.rows.forEach((row,index)=>row.setAttribute('aria-selected',String(this.options[index]?.value===value)));
+      this.position();
+    }
   }
   setOptions(options) {
     if(!Array.isArray(options)||!options.length)return;
@@ -45,17 +47,20 @@ export class Dropdown {
     this.setValue(this.value);
     if(this.popup){
       this.renderOptions(this.popup);
-      this.active=Math.max(0,options.findIndex(option=>option.value===value));
+      this.active=this.enabledIndex(Math.max(0,options.findIndex(option=>option.value===value)));
       this.highlight();
     }
   }
   renderOptions(popup){
-    popup.innerHTML=this.options.map((option,index)=>`<div class="dropdown-option" role="option" id="${this.id}-${index}" aria-selected="${option.value===this.value}" data-option-index="${index}" ${this.fontPreview?`data-font-preview="${escapeHtml(option.value)}"`:''}>${this.fitContent?'<span class="dropdown-icon" aria-hidden="true"></span>':''}<span class="option-label">${escapeHtml(option.label)}</span><span class="option-check">${icon('check')}</span></div>`).join('');
-    if(this.fontPreview)for(const [index,option] of this.options.entries())popup.children[index].style.fontFamily=option.family||'';
+    this.rows?.forEach(row=>row.remove());
+    popup.insertAdjacentHTML('beforeend',this.options.map((option,index)=>`<div class="dropdown-option" role="option" id="${this.id}-${index}" aria-selected="${option.value===this.value}"${option.disabled?' aria-disabled="true"':''} data-option-index="${index}" ${this.fontPreview?`data-font-preview="${escapeHtml(option.value)}"`:''}>${this.fitContent?'<span class="dropdown-icon" aria-hidden="true"></span>':''}<span class="option-label">${escapeHtml(option.label)}</span><span class="option-check">${icon('check')}</span></div>`).join(''));
+    // Scrollbar overlays are inserted into the listbox separately from its options.
+    this.rows=[...popup.querySelectorAll('.dropdown-option')];
+    if(this.fontPreview)for(const [index,option] of this.options.entries())this.rows[index].style.fontFamily=option.family||'';
     if(this.fitContent)popup.querySelectorAll('.dropdown-icon').forEach((host,index)=>paintOptionIcon(host,this.options[index]));
   }
-  open(direction=0) {
-    if(this.popup)return;
+  open(direction) {
+    if(this.popup||this.trigger.disabled)return;
     openDropdown?.close(false);openDropdown=this;
     this.onOpen?.();
     const popup=document.createElement('div');
@@ -67,12 +72,20 @@ export class Dropdown {
     this.popup=popup;(modal||document.body).append(popup);
     this.openWidth=null;
     if(popup.hasAttribute('popover'))popup.showPopover();
-    enter(popup);
-    this.active=Math.max(0,this.options.findIndex(option=>option.value===this.value));
-    if(direction<0&&this.active===0)this.active=this.options.length-1;
-    this.position();if(!this.popup)return;this.highlight();this.trigger.setAttribute('aria-expanded','true');popup.focus();
+    const selected=this.options.findIndex(option=>option.value===this.value&&!option.disabled);
+    const last=direction<0&&(selected<=0);
+    this.active=this.enabledIndex(last?this.options.length-1:Math.max(0,selected),last?-1:1);
+    this.keyboard=direction!==undefined;
+    this.position();if(!this.popup)return;enterPopup(popup);this.highlight();this.trigger.setAttribute('aria-expanded','true');popup.focus();
     popup.addEventListener('click',event=>{const option=event.target.closest('[data-option-index]');if(option)this.pick(Number(option.dataset.optionIndex));});
-    popup.addEventListener('pointermove',event=>{const option=event.target.closest('[data-option-index]');if(option){this.active=Number(option.dataset.optionIndex);this.highlight(false);}});
+    popup.addEventListener('pointermove',event=>{
+      const row=event.target.closest('.dropdown-option');
+      const index=Number(row?.dataset.optionIndex);
+      if(!this.options[index]||this.options[index].disabled||index===this.active&&!this.keyboard)return;
+      this.keyboard=false;
+      this.active=index;
+      this.highlight(false);
+    });
     popup.addEventListener('keydown',event=>this.key(event));
     this.releasePopover=registerPopover(popup,this.trigger,restore=>this.close(restore));
     this.reposition=()=>this.host.isConnected?this.position():this.close(false);
@@ -85,45 +98,65 @@ export class Dropdown {
     const rect=this.trigger.getBoundingClientRect();
     if(!this.host.isConnected||rect.width<=0||rect.height<=0){this.close(false);return;}
     if(this.openWidth===null){
-      const style=getComputedStyle(this.popup.querySelector('.dropdown-option'));
-      const menuWidth=this.fitContent?Math.ceil(Math.max(...this.options.map(option=>textWidth(option.label,style)))+16+16+24+20+12+(document.documentElement.dataset.scrollbars==='on'?14:0)):this.fontPreview?240:190;
-      this.openWidth=Math.max(rect.width,menuWidth);
+      // Measure the actual menu, including icons, fonts, wrapped text and padding.
+      this.popup.style.width='max-content';
+      this.popup.style.maxWidth='calc(100vw - 24px)';
+      const desired=Math.max(rect.width,this.popup.offsetWidth,this.fontPreview?240:145);
+      this.openWidth=desired;
     }
-    const width=Math.min(innerWidth-24,this.openWidth);
+    const width=Math.max(0,Math.min(innerWidth-24,this.openWidth));
     const below=innerHeight-rect.bottom-12,above=rect.top-12,up=below<180&&above>below;
     const available=this.popup.dataset.popupSized===undefined?(up?above:below):innerHeight-24;
     this.popup.style.width=`${width}px`;
     this.popup.style.left=`${Math.max(12,Math.min(rect.left,innerWidth-width-12))}px`;
+    this.popup.style.transformOrigin=up?'bottom left':'top left';
     this.popup.style.maxHeight=`${Math.max(24,Math.min(340,available))}px`;
     const height=this.popup.offsetHeight;
     const top=up?rect.top-height-6:rect.bottom+6;
     this.popup.style.top=`${Math.max(8,Math.min(top,innerHeight-height-8))}px`;
   }
+  enabledIndex(start,step=1) {
+    const length=this.options.length;
+    for(let offset=0;offset<length;offset++){
+      const index=((start+offset*step)%length+length)%length;
+      if(!this.options[index].disabled)return index;
+    }
+    return -1;
+  }
   highlight(scroll=true) {
-    this.popup.querySelectorAll('[role="option"]').forEach((option,index)=>option.classList.toggle('highlighted',index===this.active));
-    this.popup.setAttribute('aria-activedescendant',`${this.id}-${this.active}`);
-    if(scroll)this.popup.querySelectorAll('[role=option]')[this.active]?.scrollIntoView({block:'nearest'});
+    const row=this.rows[this.active];
+    this.highlighted?.removeAttribute('data-keyboard-active');
+    this.highlighted=this.keyboard?row:null;
+    this.highlighted?.setAttribute('data-keyboard-active','');
+    if(row)this.popup.setAttribute('aria-activedescendant',row.id);
+    else this.popup.removeAttribute('aria-activedescendant');
+    if(scroll)row?.scrollIntoView({block:'nearest'});
   }
   key(event) {
     if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
-      event.preventDefault();this.active=event.key==='Home'?0:event.key==='End'?this.options.length-1:(this.active+(event.key==='ArrowDown'?1:-1)+this.options.length)%this.options.length;this.highlight();
+      event.preventDefault();
+      const step=['ArrowUp','End'].includes(event.key)?-1:1;
+      const start=event.key==='Home'?0:event.key==='End'?this.options.length-1:this.active+step;
+      this.active=this.enabledIndex(start,step);
+      this.keyboard=true;
+      this.highlight();
     } else if(event.key==='Enter'||event.key===' '){event.preventDefault();this.pick(this.active);}
     else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.close();}
     else if(event.key==='Tab')this.close();
     else if(event.key.length===1&&!event.metaKey&&!event.ctrlKey){
       event.preventDefault();clearTimeout(this.typeTimer);this.typed=(this.typed||'')+event.key.toLowerCase();
-      const index=this.options.findIndex(option=>option.label.toLowerCase().startsWith(this.typed));
-      if(index>=0){this.active=index;this.highlight();}this.typeTimer=setTimeout(()=>{this.typed='';},650);
+      const index=this.options.findIndex(option=>!option.disabled&&option.label.toLowerCase().startsWith(this.typed));
+      if(index>=0){this.active=index;this.keyboard=true;this.highlight();}this.typeTimer=setTimeout(()=>{this.typed='';},650);
     }
   }
   pick(index) {
-    const option=this.options[index];this.close();
+    const option=this.options[index];if(!option||option.disabled)return;this.close();
     if(option.value!==this.value)Promise.resolve(this.onChange(option.value,this.trigger)).catch(()=>{});
   }
   close(focus=true) {
     if(!this.popup)return;
     this.popupResize?.disconnect();this.popupResize=null;
-    dismiss(this.popup);this.popup=null;this.trigger.setAttribute('aria-expanded','false');
+    dismiss(this.popup);this.popup=null;this.rows=null;this.highlighted=null;this.trigger.setAttribute('aria-expanded','false');
     this.releasePopover?.();this.releasePopover=null;window.removeEventListener('resize',this.reposition);window.removeEventListener('scroll',this.reposition,true);
     clearTimeout(this.typeTimer);this.typed='';if(openDropdown===this)openDropdown=null;
     if(focus&&this.trigger.isConnected)this.trigger.focus();

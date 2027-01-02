@@ -22,7 +22,9 @@ export class Bookmarks extends EventTarget {
  find(url){const address=bookmarkDestination(url);return this.items.find(item=>item.url===address);}
  add(url,title,look={}){url=bookmarkDestination(url);if(!url)throw new Error('Enter a website address, such as example.com, without embedded credentials.');if(this.find(url))return this.find(url);if(this.items.length>=100)throw new Error('The bookmarks limit is 100.');const item=normalizeBookmarks([{id:crypto.randomUUID(),url,title,...look}])[0];this.save([...this.items,item]);return item;}
  edit(id,value){const index=this.items.findIndex(item=>item.id===id);if(index<0)throw new Error('This bookmark no longer exists.');const url=bookmarkDestination(value.url);if(!url)throw new Error('Enter a website address, such as example.com, without embedded credentials.');const duplicate=this.find(url);if(duplicate&&duplicate.id!==id)throw new Error('A bookmark already uses that URL.');const item=normalizeBookmarks([{...this.items[index],...value,...(url!==this.items[index].url?{detectedIcon:null}:{}),id,url}])[0];this.save(this.items.map((entry,i)=>i===index?item:entry));return item;}
- iconRequests(){return this.items.filter(item=>item.autoIcon!==false&&!bookmarkIconSource(item)).map(({id,url})=>({id,url}));}
+ // The example homepage has no fallback favicon. Keep explicit icons and page discovery.
+ iconRequests({background=false}={}){return this.items.filter(item=>
+  !(background&&/^https?:\/\/example\.com\/(?:[?#]|$)/i.test(item.url))&&item.autoIcon!==false&&!bookmarkIconSource(item)).map(({id,url})=>({id,url}));}
  cacheIcon(id,url,data){
   const image=safeSiteIcon(data),address=webDestination(url),item=this.items.find(item=>item.id===id);
   if(!image||!item||item.url!==address||item.autoIcon===false||item.iconData||item.iconUrl||item.detectedIcon===image)return false;

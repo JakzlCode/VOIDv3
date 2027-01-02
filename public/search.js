@@ -4,6 +4,7 @@ const customIconKey=engine=>`${new URL(engine.template.replaceAll('[query]',''))
 export const searchEngines = [
   {value:'bing',label:'Bing',icon:'/assets/search/bing.ico',url:'https://www.bing.com/search',parameter:'q'},
   {value:'duckduckgo',label:'DuckDuckGo',icon:'/assets/search/duckduckgo.ico',url:'https://duckduckgo.com/',parameter:'q'},
+  {value:'duckduckgo-html',label:'DuckDuckGo HTML',icon:'/assets/search/duckduckgo.ico',url:'https://html.duckduckgo.com/html/',parameter:'q',note:'A lightweight alternative with fewer features that may load faster.'},
   {value:'google',label:'Google',icon:'/assets/tab-icons/google.png',url:'https://www.google.com/search',parameter:'q'},
   {value:'brave',label:'Brave',icon:'/assets/search/brave.png',url:'https://search.brave.com/search',parameter:'q'},
 ];
@@ -40,20 +41,27 @@ export function normalizeSearchEngineOverrides(value={}){
   const requested=searchEngines.map(engine=>({value:engine.value,label:typeof value[engine.value]?.label==='string'?value[engine.value].label.trim():engine.label}));
   for(const engine of searchEngines){
     const saved=value[engine.value];if(!saved||typeof saved!=='object'||Array.isArray(saved))continue;
-    try{const fields=validateEngineFields({...saved,label:saved.label??engine.label,template:engine.value==='duckduckgo'&&saved.template==='https://html.duckduckgo.com/html/?q=[query]'?defaultSearchTemplate(engine):saved.template??defaultSearchTemplate(engine)},[...searchEngines,...requested],engine.value);result[engine.value]=fields;}catch{if(saved.enabled===false)result[engine.value]={enabled:false};}
+    const reserved=[...searchEngines,...requested].filter(item=>engine.value==='duckduckgo-html'||item.value!=='duckduckgo-html');
+    try{const fields=validateEngineFields({...saved,label:saved.label??engine.label,template:engine.value==='duckduckgo'&&saved.template==='https://html.duckduckgo.com/html/?q=[query]'?defaultSearchTemplate(engine):saved.template??defaultSearchTemplate(engine)},reserved,engine.value);result[engine.value]=fields;}catch{if(saved.enabled===false)result[engine.value]={enabled:false};}
   }
   return result;
 }
 export function validateCustomSearchEngine(value,engines=[],editingId=null,overrides={}){
-  const renamed=searchEngines.map(engine=>({...engine,...overrides[engine.value]}));
-  return validateEngineFields(value,[...searchEngines,...renamed,...engines],editingId);
+  const label=String(value?.label??value?.name??'').trim();
+  const legacyLabel=editingId&&engines.some(engine=>engine.value===editingId&&engine.label===label);
+  const reserved=legacyLabel?searchEngines.filter(engine=>engine.value!=='duckduckgo-html'):searchEngines;
+  const renamed=reserved.map(engine=>({...engine,...overrides[engine.value]}));
+  return validateEngineFields(value,[...reserved,...renamed,...engines],editingId);
 }
 export function normalizeCustomSearchEngines(value,overrides={}){
   const result=[];
   for(const item of Array.isArray(value)?value:[]){
     if(result.length>=MAX_CUSTOM_SEARCH_ENGINES)break;
     if(!item||!customId.test(item.value||'')||result.some(engine=>engine.value===item.value))continue;
-    try{result.push({value:item.value,...validateCustomSearchEngine(item,result,null,overrides)});}catch{}
+    // Profiles could already contain a user-created HTML engine with this name.
+    const reserved=searchEngines.filter(engine=>engine.value!=='duckduckgo-html');
+    const renamed=reserved.map(engine=>({...engine,...overrides[engine.value]}));
+    try{result.push({value:item.value,...validateEngineFields(item,[...reserved,...renamed,...result],null)});}catch{}
   }
   return result;
 }

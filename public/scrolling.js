@@ -319,7 +319,7 @@ export function initializeScrolling(getAppearance,{win=window,immediate=false}={
    }
   }
   manager.modal=[...document.querySelectorAll('dialog[open]')].filter(visible).at(-1);
-  manager.overlay=[...document.querySelectorAll('dialog[open],.dropdown-menu:not([data-motion-closing]),.context-menu:not([data-motion-closing]),.quick-settings:not([hidden]):not([data-motion-closing]),.request-monitor:not([hidden]):not([data-motion-closing]),.tab-audio-popover:not([data-motion-closing]),.error-tooltip')].filter(node=>visible(node)&&(!node.hasAttribute('popover')||node.matches(':popover-open'))).at(-1);
+  manager.overlay=[...document.querySelectorAll('dialog[open],.dropdown-menu:not([data-motion-closing]),.context-menu:not([data-motion-closing]),.quick-settings:not([hidden]):not([data-motion-closing]),.request-monitor:not([hidden]):not([data-motion-closing]),.developer-popover:not([data-motion-closing]),.tab-audio-popover:not([data-motion-closing]),.error-tooltip')].filter(node=>visible(node)&&(!node.hasAttribute('popover')||node.matches(':popover-open'))).at(-1);
   let moving=false;for(const area of manager.areas.values())try{if(area.update(now))moving=true;}catch{area.fallback();}if(moving)manager.schedule();
  }
  manager.schedule=()=>{if(!manager.frame)manager.frame=win.requestAnimationFrame(draw);};

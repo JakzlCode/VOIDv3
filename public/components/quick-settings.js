@@ -5,7 +5,7 @@ import { settings,updateSettings } from '../settings.js';
 import { Dropdown } from './dropdown.js';
 import { searchEngineOptions } from '../search.js';
 import { icon } from '../icons.js';
-import { enter,dismiss } from '../motion.js';
+import { enterPopup,dismiss } from '../motion.js';
 export class QuickSettings {
   constructor(button,{searchEngine,openSettings}){Object.assign(this,{button,searchEngine,openSettings});button.onclick=()=>this.panel?this.close():this.open();}
   open(){
@@ -22,7 +22,7 @@ export class QuickSettings {
     panel.querySelector('[data-quick-close]').onclick=()=>this.close();panel.querySelector('#full-settings').onclick=()=>{this.close();this.openSettings();};
     this.resize=()=>this.position();window.addEventListener('resize',this.resize);this.position();this.sync();
     this.releasePopover=registerPopover(panel,this.button,restore=>this.close(restore));
-    enter(panel,'panel');panel.focus();
+    enterPopup(panel,'panel');panel.focus();
   }
   position(){const r=this.button.getBoundingClientRect(),width=this.panel.getBoundingClientRect().width;this.panel.style.top=`${r.bottom+8}px`;this.panel.style.right='auto';this.panel.style.left=`${Math.max(8,Math.min(r.right-width,innerWidth-width-8))}px`;this.panel.style.maxHeight=`${Math.max(80,innerHeight-r.bottom-20)}px`;}
 

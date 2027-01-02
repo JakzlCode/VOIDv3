@@ -13,12 +13,12 @@ export function unsafeHeaders(headers){return [...new Headers(headers)].filter((
 }).map(([name])=>name);}
 export function fetchPolicy(transport,context,options){
  const origin=new URL(context.url).origin,credentials=options.credentials||'same-origin',mode=options.mode||'cors';
- const preflight=async(url,{method,headers,signal})=>{
+ const preflight=async(url,{method,headers,signal,adapter=transport})=>{
   if(new URL(url).origin===origin)return;const unsafe=unsafeHeaders(headers),simple=['GET','HEAD','POST'].includes(method);
   if(mode==='same-origin'||mode==='no-cors'&&(!simple||unsafe.length))fail();
   if(mode==='no-cors'||simple&&!unsafe.length)return;
   context.preflights??=new Map();const key=JSON.stringify([url,method,unsafe.sort(),credentials]);if(context.preflights.get(key)>Date.now())return;
-  const r=await transport.request(url,{method:'OPTIONS',headers:{'Access-Control-Request-Method':method,...(unsafe.length?{'Access-Control-Request-Headers':unsafe.join(', ')}:{})},source:context.url,credentials:'omit',cors:true,redirect:'error',signal,maxBytes:1024*1024});
+  const r=await adapter.request(url,{method:'OPTIONS',headers:{'Access-Control-Request-Method':method,...(unsafe.length?{'Access-Control-Request-Headers':unsafe.join(', ')}:{})},source:context.url,credentials:'omit',cors:true,redirect:'error',signal,maxBytes:1024*1024});
   if(r.status<200||r.status>=300)fail();checkResourceCors(r,context.url,credentials);const h=new Headers(r.headers),methods=(h.get('access-control-allow-methods')||'').split(',').map(x=>x.trim()),names=(h.get('access-control-allow-headers')||'').toLowerCase().split(',').map(x=>x.trim());
   if(!simple&&!methods.includes(method)&&!(methods.includes('*')&&credentials!=='include'))fail();
   if(unsafe.some(name=>!names.includes(name)&&!(name!=='authorization'&&names.includes('*')&&credentials!=='include')))fail();

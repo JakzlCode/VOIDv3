@@ -23,12 +23,12 @@ let clickHandler,lastDownload,capturedBlob;
 const doc={head:{querySelectorAll:()=>heads,querySelector:()=>({textContent:style})},querySelector:()=>({textContent:code}),getElementById:id=>templates.get(id),
  createElement:()=>({click(){lastDownload=this.download;}}),addEventListener(name,handler){if(name==='click')clickHandler=handler;}};
 const blobURL={createObjectURL(blob){capturedBlob=blob;return 'blob:fixture';},revokeObjectURL(){}};
-const download=(href)=>{
+const download=async(href)=>{
  capturedBlob=null;lastDownload=null;let intercepted=false;
- clickHandler({target:{closest:()=>({getAttribute:()=>href})},preventDefault(){intercepted=true;}});
+ await clickHandler({target:{closest:()=>({getAttribute:()=>href})},preventDefault(){intercepted=true;}});
  return intercepted;
 };
-const env=vm.createContext({document:doc,atob,Uint8Array,URL:blobURL,Blob,setTimeout:()=>0,clearTimeout});
+const env=vm.createContext({document:doc,btoa,TextEncoder,Response,CompressionStream,DecompressionStream,atob,Uint8Array,URL:blobURL,Blob,setTimeout:()=>0,clearTimeout});
 const cut=code.indexOf('},true);')+8;
 assert(cut>8&&code.slice(0,cut).includes("document.addEventListener('click'"));
 vm.runInContext(code.slice(0,cut),env);
@@ -40,21 +40,19 @@ const hash=data=>createHash('sha256').update(data).digest('hex');
 const applicationVersion=html.match(/<meta name="application-version" content="([^"]+)">/)?.[1];
 let tarHash;
 for(const prop of props){
- const path=prop.key.value,value=prop.value.value,key=path==='/source.tar.gz'?'/source.tar.xz':path;
- assert(download(key),'Missing download '+key);
- assert.equal(lastDownload,key==='/source.tar.xz'?'void-iii-source.tar.xz':key.split('/').slice(-2).join('-'));
+ const key=prop.key.value,value=prop.value.value;
+ assert(await download(key),'Missing download '+key);
+ assert.equal(lastDownload,key==='/source.tar.gz'?'void-iii-source.tar.gz':key.split('/').slice(-2).join('-'));
  const bytes=Buffer.from(await capturedBlob.arrayBuffer());
- assert.equal(hash(bytes),hash(Buffer.from(directory[key].split(',')[1],'base64')));
- assert.equal(capturedBlob.type,directory[key].slice(5,directory[key].indexOf(';')));
- if(path==='/source.tar.gz'){
-  const tar=gunzipSync(Buffer.from(value.split(',')[1],'base64'));
-  const xz=Buffer.from(directory['/source.tar.xz'].split(',')[1],'base64');
-  const result=spawnSync('xz',['-dc'],{input:xz,maxBuffer:tar.length+1024});
-  assert.equal(result.status,0);assert.equal(hash(result.stdout),hash(tar));tarHash=hash(tar);
-  if(stamp)validateSourceBuildVersion(result.stdout,stamp);
- }else assert.equal(directory[path],value,path);
+ const original=Buffer.from(value.split(',')[1],'base64');
+ assert.equal(capturedBlob.type,value.slice(5,value.indexOf(';')));
+ if(key==='/source.tar.gz'){
+  const tar=gunzipSync(bytes);tarHash=hash(tar);
+  assert.deepEqual(tar,gunzipSync(original));
+  if(stamp)validateSourceBuildVersion(tar,stamp);
+ }else assert.deepEqual(bytes,original);
 }
-assert.equal(download('https://example.com/'),false);
+assert.equal(await download('https://example.com/'),false);
 const raw=value=>value.startsWith('data:image/svg+xml,')?Buffer.from(decodeURIComponent(value.slice(value.indexOf(',')+1))):Buffer.from(value.split(',')[1],'base64');
 function visualKey(bytes){
  if(bytes.subarray(1,4).toString()==='PNG'){
@@ -78,7 +76,7 @@ for(const name of names)actual.add(visualKey(raw(vm.runInContext(name,env))));
 for(const expectedHash of expected)assert(actual.has(expectedHash),'Missing original image '+expectedHash);
 assert.equal(heads.length,2);
 for(const [i,match] of [...before.matchAll(/<link rel="icon"[^>]*href="([^"]+)"/g)].entries())assert.equal(visualKey(raw(heads[i].getAttribute())),visualKey(raw(match[1])));
-const wasm=[...templates.values()].map(v=>v.content.textContent).find(s=>s.startsWith('data:application/octet-stream;base64,'));
-const binary=raw(wasm);assert.deepEqual(binary,await readFile('node_modules/libcurl.js/libcurl.wasm'));assert(WebAssembly.validate(binary));
+const binary=Buffer.from(await vm.runInContext('voidWasm()',env));
+assert.deepEqual(binary,await readFile('node_modules/libcurl.js/libcurl.wasm'));assert(WebAssembly.validate(binary));
 const details={applicationVersion,bytes:Buffer.byteLength(html),sha256:hash(html),wasm:hash(binary),sourceTarSHA256:tarHash,downloadEntries:props.length,identicalUniqueRuntimeImages:new Set(expected).size,cssIdentical:true,blankDocumentRoundTrip:true};
 await writeFile(output,JSON.stringify(details,null,2));console.log(details);

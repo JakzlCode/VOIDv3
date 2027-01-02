@@ -85,3 +85,9 @@ test('invalid destinations are ignored and rejected favicon requests stay bounde
  manager.reconcile([{id:'bad',url:'javascript:alert(1)'},{id:'credentials',url:'https://user:pass@example.com/'},{id:'local',url:'http://localhost/'},{id:'<unsafe>',url:'https://example.com/'},{id:'good',url:'https://example.com/'}]);await wait();
  manager.reconcile([{id:'good',url:'https://example.com/'}]);await wait();assert.equal(calls,1);assert.deepEqual(emitted,[null]);assert.equal(manager.scopes.size,1);
 });
+test('background icon refresh skips Example Domain homepage without changing saved bookmarks',t=>{
+ const b=fixture(t),home=b.add('https://example.com/','Example'),other=b.add('https://example.com.other.org/','Other');
+ assert.deepEqual(b.iconRequests({background:true}),[{id:other.id,url:other.url}]);
+ assert.equal(b.iconRequests()[0].id,home.id);
+ assert.ok(b.cachePageIcon(home.url,png));
+});

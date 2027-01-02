@@ -9,3 +9,16 @@ export const storage = {
   remove(key) { temporary.delete(key);if(isolatedTabs&&key==='tabs')return;try { localStorage.removeItem(prefix + key); } catch {} },
   available() { try {const key=prefix+'storage-check-'+crypto.randomUUID();localStorage.setItem(key,'1');localStorage.removeItem(key);return true;}catch{return false;} },
 };
+
+// Roll back an incomplete restore before reading or migrating preferences.
+export function recoverInterruptedRestore(local,session){
+ const journal=prefix+'restore-journal',raw=local.getItem(journal);
+ if(!raw)return;
+ for(const [area,key,text] of JSON.parse(raw)){
+  if(!(area==='local'?['bookmarks','tabs','settings']:['instance-appearance:v1','private-settings:v1']).includes(key))continue;
+  const store=area==='local'?local:session;
+  if(text===null)store.removeItem(prefix+key);else store.setItem(prefix+key,text);
+ }
+ local.removeItem(journal);
+}
+try{recoverInterruptedRestore(localStorage,sessionStorage);}catch{}

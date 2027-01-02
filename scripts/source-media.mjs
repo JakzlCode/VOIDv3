@@ -1,17 +1,6 @@
-import {cp, mkdtemp, rm} from 'node:fs/promises';
-import {join} from 'node:path';
-import {tmpdir} from 'node:os';
-import {writeReadmeBuild} from './readme-build.mjs';
-
-// The source download includes the README and media. Its badge describes the
-// source edition, since embedding the final download size would be circular.
+// The hosted source tar needs the same relative links as the repository README.
+// The standalone builder uses its compact docs/source/README.md separately.
 export async function withSourceMedia(root, version, createArchive) {
-  const directory = await mkdtemp(join(tmpdir(), 'void-source-media-'));
-  try {
-    await cp(join(root, '.github/media'), join(directory, '.github/media'), {recursive:true});
-    await writeReadmeBuild(directory, version);
-    return createArchive(['-C', directory, '.github/media']);
-  } finally {
-    await rm(directory, {recursive:true, force:true});
-  }
+  return createArchive(['.github/media','report.md','compatibility.md','first.json',
+    'browser.json','memory.json','measurements.json','chromium.json','opera.json','interactive.json','everyday.json']);
 }

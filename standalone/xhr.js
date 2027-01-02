@@ -28,23 +28,42 @@ export function createProxyXHR(proxyFetch) {
     if(!active())return;
     const response=await proxyFetch(this.url,{method:this.method,headers:this.headers,body:['GET','HEAD'].includes(this.method)?undefined:body,credentials:this.withCredentials?'include':'same-origin',signal});if(!active())return;
     this.status=response.status;this.statusText=response.statusText;this.responseURL=response.url;this.replyHeaders=response.headers;this.readyState=2;this.event('readystatechange');if(!active())return;
-    const bytes=await response.arrayBuffer();if(!active())return;
     const mime=this.mime||response.headers.get('content-type')||'';
-    // Binary responses can go straight to the caller, even when text decoding would fail.
-    if(this.responseType==='arraybuffer')this.response=bytes;
-    else if(this.responseType==='blob')this.response=new Blob([bytes],{type:mime});
-    else{
-     const charset=/charset\s*=\s*["']?([^;\s"']+)/i.exec(mime)?.[1];
-     let decoder;try{decoder=new TextDecoder(charset||'utf-8');}catch{decoder=new TextDecoder();}
-     const text=decoder.decode(bytes);
-     if(this.responseType==='json'){try{this.response=JSON.parse(text);}catch{this.response=null;}}
-     else if(this.responseType==='document'){this.responseXML=/html|xml/i.test(mime)?new DOMParser().parseFromString(text,/html/i.test(mime)?'text/html':'application/xml'):null;this.response=this.responseXML;}
-     else this.response=this.text=text;
-    }
-    this.readyState=3;this.event('readystatechange');if(!active())return;
     const length=response.headers.get('content-length');
-    const known=length!==null&&/^\d+$/.test(length)&&Number(length)===bytes.byteLength;
-    if(bytes.byteLength)this.event('progress',{loaded:bytes.byteLength,total:known?bytes.byteLength:0,lengthComputable:known});
+    const total=length!==null&&/^\d+$/.test(length)?Number(length):null;
+    const progress=loaded=>{
+     this.readyState=3;this.event('readystatechange');
+     const known=total!==null&&loaded<=total;
+     if(active()&&loaded)this.event('progress',{loaded,total:known?total:0,lengthComputable:known});
+    };
+    const decoder=()=>{
+     const charset=/charset\s*=\s*["']?([^;\s"']+)/i.exec(mime)?.[1];
+     try{return new TextDecoder(charset||'utf-8')}catch{return new TextDecoder()}
+    };
+    if(response.body&&(!this.responseType||this.responseType==='text')){
+     const reader=response.body.getReader(),text=decoder();
+     let loaded=0;
+     try{
+      while(active()){
+       const {value,done}=await reader.read();
+       if(!active())return;
+       if(done){this.response=this.text+=text.decode();break}
+       this.response=this.text+=text.decode(value,{stream:true});
+       loaded+=value.byteLength;progress(loaded);
+      }
+     }finally{reader.releaseLock()}
+    }else{
+     const bytes=await response.arrayBuffer();if(!active())return;
+     if(this.responseType==='arraybuffer')this.response=bytes;
+     else if(this.responseType==='blob')this.response=new Blob([bytes],{type:mime});
+     else{
+      const text=decoder().decode(bytes);
+      if(this.responseType==='json'){try{this.response=JSON.parse(text);}catch{this.response=null;}}
+      else if(this.responseType==='document'){this.responseXML=/html|xml/i.test(mime)?new DOMParser().parseFromString(text,/html/i.test(mime)?'text/html':'application/xml'):null;this.response=this.responseXML;}
+      else this.response=this.text=text;
+     }
+     progress(bytes.byteLength);
+    }
     if(!active())return;
     this.readyState=4;this.sent=false;clearTimeout(this.timer);this.event('readystatechange');if(generation!==this.generation)return;this.event('load');if(generation===this.generation)this.event('loadend');
    }catch{this.fail('error',generation);}})();

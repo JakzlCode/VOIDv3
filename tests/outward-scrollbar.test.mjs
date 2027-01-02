@@ -9,7 +9,7 @@ import {definitionsFor,validFavoriteId} from '../public/setting-definitions.js';
 import {appearanceKeys} from '../public/instance-appearance.js';
 import {sharedPreferences} from '../public/appearance-sync.js';
 const reference=await stage6Sources();
-for(const [label,names]of [['physics',['system-rubber-band.js','spring.js','elasticity.js']],['native input',['native-scroll.js']],['website preferences',['page-scrolling-preferences.js']],['slider definitions',['design-tokens.js']]])test('Stage 6-2 '+label+' sources are byte-identical to the authoritative archive',async()=>{for(const name of names)assert.equal((await readFile('public/'+name,'utf8')).replace(/^  \{key:'blurIntensity'.+\n/m,''),reference.get('public/'+name),name);});
+for(const [label,names]of [['physics',['system-rubber-band.js','spring.js','elasticity.js']],['native input',['native-scroll.js']],['website preferences',['page-scrolling-preferences.js']],['slider definitions',['design-tokens.js']]])test('Stage 6-2 '+label+' sources are byte-identical to the authoritative archive',async()=>{for(const name of names)assert.equal((await readFile('public/'+name,'utf8')).replace(/^  \{key:'(?:blurIntensity|holidayIntensity)'.+\n/gm,''),reference.get('public/'+name),name);});
 
 test('Stage 6-2 gesture and native scroll methods retain their logic across control and window integration',async()=>{
  const source=await readFile('public/scrolling.js','utf8'),before=reference.get('public/scrolling.js');

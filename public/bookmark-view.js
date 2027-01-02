@@ -17,8 +17,8 @@ export function bindBookmarks(root,{bookmarks,open,copy,toast,manage,toggleBar})
   const add=anchor=>editBookmark({bookmarks,anchor,toast});
   const section=anchor=>[action('addBookmark',()=>add(anchor)),action('manageBookmarks',manage)];
   root.addEventListener('click',event=>{const button=event.target.closest('[data-add-bookmark]');if(button){event.preventDefault();add(button);return;}const link=event.target.closest('[data-bookmark]');if(link){event.preventDefault();const item=bookmarks.items.find(item=>item.id===link.dataset.bookmark);if(item)open(item.url,event.metaKey||event.ctrlKey);}});
-  root.addEventListener('dragstart',event=>{const link=event.target.closest('[data-bookmark]');if(link){dragged=link.dataset.bookmark;event.dataTransfer.setData('text/plain',dragged);event.dataTransfer.effectAllowed='move';}});
-  root.addEventListener('dragover',event=>{if(dragged&&event.target.closest('[data-bookmark]'))event.preventDefault();});
+  root.addEventListener('dragstart',event=>{const link=event.target.closest('[data-bookmark]');if(link){dragged=link.dataset.bookmark;event.dataTransfer.setData('text/uri-list',link.href);event.dataTransfer.setData('text/plain',link.href);event.dataTransfer.effectAllowed='copyMove';}});
+  root.addEventListener('dragover',event=>{if(dragged&&event.target.closest('[data-bookmark]')){event.preventDefault();event.dataTransfer.dropEffect='move';}});
   root.addEventListener('drop',event=>{const target=event.target.closest('[data-bookmark]');if(target&&dragged){event.preventDefault();move(dragged,bookmarks.items.findIndex(item=>item.id===target.dataset.bookmark));}dragged=null;});
   root.addEventListener('dragend',()=>{dragged=null;});
   root.addEventListener('keydown',event=>{const link=event.target.closest('[data-bookmark]');if(link&&event.altKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const id=link.dataset.bookmark;const index=bookmarks.items.findIndex(item=>item.id===id);move(id,index+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1));root.querySelector(`[data-bookmark="${CSS.escape(id)}"]`)?.focus();}});

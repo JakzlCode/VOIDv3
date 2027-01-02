@@ -1,7 +1,11 @@
 import {isInternal,internalRoute} from './utils.js';
 
 export function addressDisplay(value,full=true){
- if(isInternal(value))return {primary:full?value:internalRoute(value).slice('void://'.length)};
+ if(isInternal(value)){
+  const prefix='void://';
+  if(full)return {prefix,primary:value.slice(prefix.length),suffix:''};
+  return {primary:internalRoute(value).slice(prefix.length)};
+ }
  try{
   const url=new URL(value);
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return {primary:value};

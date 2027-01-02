@@ -2,6 +2,7 @@ import { settings, updateSettings } from './settings.js';
 import { fontFamily,prepareSelectedFonts } from './fonts.js';
 import {parseHex,contrastRatio,accentInk,linkColor} from './color.js';
 import {updateBranding,setLogoAppearance} from './branding.js';
+import {Snowfall} from './snowfall.js';
 import {syncChangelogAppearance} from './components/changelog.js';
 export function previewAccent(color) {
   color=parseHex(color);if(!color)return;
@@ -13,10 +14,12 @@ export function previewAccent(color) {
   setLogoAppearance({logo:settings.appearance.logo,accent:color});updateBranding();
   syncChangelogAppearance();
 }
+let snowfall;
 export function applyAppearance(change) {
   if(change)updateSettings({appearance:change});
   const appearance=settings.appearance;
   document.documentElement.dataset.theme=appearance.theme;
+  document.documentElement.dataset.pressFeedback=appearance.pressFeedback;
   document.documentElement.dataset.motion=appearance.motion&&appearance.animationSpeed>0?'on':'off';
   document.documentElement.dataset.density=appearance.density;
   document.documentElement.dataset.tabs=settings.tabsOrientation;
@@ -30,6 +33,7 @@ export function applyAppearance(change) {
   document.documentElement.style.setProperty('--ui',fontFamily(appearance.font));
   style.setProperty('--address-font',fontFamily(appearance.addressFont));
   prepareSelectedFonts([appearance.font,appearance.addressFont]);
+  (snowfall??=new Snowfall(document)).sync(appearance);
   previewAccent(appearance.accent);
   updateBranding();
 }

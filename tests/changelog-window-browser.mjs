@@ -7,7 +7,7 @@ import {changelogHistory} from '../public/changelog-history.js';
 import {VERSION} from '../public/version.js';
 
 const candidate=pathToFileURL(process.argv[2]||'latest.html').href;
-const original=pathToFileURL('candidates/ui-refinement/VOID-III.html').href;
+const original=pathToFileURL(process.argv[3]||'candidates/ui-refinement/VOID-III.html').href;
 const output=process.env.VOID_BROWSER_OUTPUT||'test-results/changelog-milestones/'+(process.env.VOID_BROWSER_REPORT||'chromium');
 const browser=await chromium.launch({executablePath:browserPath(),headless:true,chromiumSandbox:true});
 const report={browser:browser.version(),protocol:'file:',checks:[],search:[],corners:[]};
@@ -136,9 +136,11 @@ try{
  assert.deepEqual(titles,changelogHistory.map(entry=>entry.title));
  const numbers=await popup.locator('.changelog-release > .changelog-meta').allTextContents();
  assert.deepEqual(numbers.map(text=>Number(text.match(/^Entry (\d+)/)[1])),changelogHistory.map((_,index)=>changelogHistory.length-index));
- const versions=numbers.map(text=>text.match(/^Entry \d+ · (v\d+\.\d+\.\d+)/)[1]);
+ const versions=numbers.map(text=>text.match(/^Entry \d+ · (v\d+\.\d+\.\d+(?:-(?:stage|rc\.)[\w.]+)?)/)[1]);
  assert.equal(new Set(versions).size,versions.length);
- assert.match(versions[0],/^v1\.4\.\d+$/);
+ assert.equal(versions[0],'v'+changelogHistory[0].version);
+ assert(await popup.getByRole('heading',{name:'VOID III v1.5.0'}).isVisible());
+ assert(!versions.includes('v1.4.11'));
  assert.equal(versions.at(-1),'v1.0.0');
  assert(versions.includes('v1.2.10'));
  await popup.locator('.scrollbar-svg:visible').first().waitFor({timeout:9000});

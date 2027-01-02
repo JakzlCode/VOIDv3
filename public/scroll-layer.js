@@ -1,4 +1,4 @@
-const popupSelector='dialog,.dropdown-menu,.context-menu,.quick-settings,.settings-search-results,[popover]:not(.scrollbar-layer),.tab-audio-popover,.error-tooltip';
+const popupSelector='dialog,.dropdown-menu,.context-menu,.quick-settings,.settings-search-results,[popover]:not(.scrollbar-layer),.developer-popover,.tab-audio-popover,.error-tooltip';
 
 export function attachScrollLayer(owner,layer,forceTopLayer=false){
  layer.dataset.scrollOwner=owner.id;layer.hidden=true;

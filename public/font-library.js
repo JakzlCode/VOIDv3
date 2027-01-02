@@ -128,3 +128,25 @@ export function initializeFontSharing(enabled){
  sharing={send(id){if(enabled())channel.postMessage({type:'changed',id});}};
  return()=>{channel.removeEventListener('message',listener);channel.close();sharing=null;};
 }
+
+// Recovery merges by content hash without deleting other installed fonts.
+export async function snapshotFonts(){
+ return transaction(await database(),'readonly',(store,done)=>{
+  const q=store.getAll();q.onsuccess=()=>done(q.result.filter(validRecord));
+ });
+}
+export async function restoreFonts(records){
+ if(!Array.isArray(records)||records.length>fontLimits.count||!records.every(validRecord))throw Error('Invalid font backup.');
+ for(const record of records){
+  validateFontBytes('font.'+record.format,record.bytes,fontLimits.catalogFile);
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',record.bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(record.id!=='custom-font-'+hash)throw Error('Font checksum failed.');
+ }
+ await transaction(await database(),'readwrite',(store,done,fail)=>{
+  const q=store.getAll();q.onsuccess=()=>{
+   const all=new Map(q.result.map(r=>[r.id,r]));
+   for(const item of records)if(!all.has(item.id)){all.set(item.id,item);store.add(item);}
+   if(all.size>fontLimits.count||[...all.values()].reduce((n,r)=>n+r.size,0)>fontLimits.total)fail('Font storage limit exceeded.');
+  };
+ });
+}

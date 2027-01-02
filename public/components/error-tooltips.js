@@ -1,6 +1,6 @@
 import {holdPopupSize} from './popup-size.js';
 import {escapeHtml} from '../utils.js';
-import {enter,dismiss} from '../motion.js';
+import {enterPopup,dismiss} from '../motion.js';
 
 export function initializeErrorTooltips(){
  let target,tip,timer,hideTimer,sequence=0;const abort=new AbortController(),options={signal:abort.signal};
@@ -20,7 +20,7 @@ export function initializeErrorTooltips(){
   // Manual popovers keep the explanation above dialogs without changing document layout.
   if(typeof tip.showPopover==='function')tip.setAttribute('popover','manual');
   (anchor.closest('dialog')||document.body).append(tip);if(tip.hasAttribute('popover'))tip.showPopover();
-  anchor.setAttribute('aria-describedby',tip.id);anchor.setAttribute('aria-expanded','true');holdPopupSize(tip);position();enter(tip);
+  anchor.setAttribute('aria-describedby',tip.id);anchor.setAttribute('aria-expanded','true');holdPopupSize(tip);position();enterPopup(tip);
   tip.onpointerenter=()=>clearTimeout(hideTimer);tip.onpointerleave=()=>{hideTimer=setTimeout(hide,100);};
  };
  document.addEventListener('pointerover',event=>{const anchor=event.target.closest('[data-error-tooltip]');if(!anchor||anchor.contains(event.relatedTarget))return;clearTimeout(hideTimer);clearTimeout(timer);timer=setTimeout(()=>show(anchor),200);},options);

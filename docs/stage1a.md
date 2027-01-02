@@ -1,0 +1,7 @@
+# Development build · Stage 1A
+
+The standalone build defaults to Wisp. In Advanced settings, choose Bare v3 Only, enter an authorized HTTPS server root and select Save and test. A successful probe confirms the server advertises v3. Navigate to a page to check HTTP forwarding. No public Bare server is supplied. The operator can read destination cookies and HTTPS contents. Use an isolated browser profile without personal sessions. The mode and endpoint follow automatic settings synchronization. Portable profiles cannot change the trusted server. Changing transports cancels outstanding work. Reload interrupted pages explicitly.
+
+The HTTP adapter implements the [Bare v3 protocol](https://github.com/tomphttp/specifications/blob/master/BareServerV3.md) independently. GUST by Nautilus OS informed the comparison of request dispatch, header handling and protocol limitations. No GUST code or settings are bundled. The server must accept browser CORS requests from the standalone file and expose the response metadata headers. Use loopback HTTP only with controlled local fixtures. Website sockets require Wisp. Hybrid selection is not implemented.
+
+Run npm test with loopback access. Run node tests/stage1a-browser.mjs PATH_TO_HTML RESULT_JSON with a Chromium-family browser to exercise switching, the local fixture and reconnection to Wisp. The optional tests/stage1a-live.mjs script uses live Wisp and contacts public sites when its third argument is supplied.
