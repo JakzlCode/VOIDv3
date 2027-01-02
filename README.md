@@ -2,7 +2,7 @@
 <h1 align="center">VOID III</h1>
 <p align="center"><strong>A complete web proxy in just one HTML file.</strong></p>
 <p align="center">Open it in your browser, keep your bookmarks, and customize your tabs. You can reopen the interface from your device without visiting a hosted proxy homepage.</p>
-<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.5.0/VOID-III.html">Download v1.5.0</a></strong> · v1.5.0 is here | <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
+<p align="center"><strong><a href="https://github.com/JakzlCode/VOIDv3/releases/download/v1.5.0/VOID-III.html">Download v1.5.0</a></strong>  |  <a href="https://voidv3.pages.dev/">voidv3.pages.dev</a> · <a href="https://void-iii.pages.dev/">void-iii.pages.dev</a></p>
 
 <a id="upgrade"></a>
 <h2 align="center">From v1.4.10 to v1.5</h2>
